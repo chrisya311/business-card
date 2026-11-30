@@ -166,9 +166,15 @@ $('#eForm').addEventListener('click',e=>{const l=e.target.closest('.checks label
   e.preventDefault();i.checked=!i.checked;paintChecks();i.dispatchEvent(new Event('change',{bubbles:true}))});
 $('#eForm').addEventListener('input',e=>{if(e.target.name==='company'||e.target.name==='taxId')paintEditMode()});
 $('#eForm').addEventListener('change',e=>{if(e.target.name==='category'||e.target.name==='ins')paintEditMode()});
+/* 人改成「只有保險」離開公司後，公司如果變成沒有聯絡人，問要不要一起刪掉（避免留下空殼公司）。刪了回傳公司名稱 */
+async function askDropEmptyCo(co,p){co=contacts.find(x=>x.id===co.id);if(!co||peopleOf(co).length)return '';
+  const n=co.visits.length;
+  if(!await confirmBox(`「${co.company}」已經沒有聯絡人了（${p.name||'這個人'}改成只有保險往來，不再接在公司底下）。\n\n要一起刪除這家公司嗎？${n?`\n\n注意：這家公司還有 ${n} 筆拜訪紀錄，刪除後會一起刪掉，無法復原。`:''}`,{ok:'刪除公司',cancel:'保留',danger:true}))return '';
+  try{await Store.del(co);contacts=contacts.filter(x=>x.id!==co.id);return co.company}catch(_){toast('刪除公司失敗');return ''}}
 /* 存好一個人之後：接到對的公司（同統編或同名直接加入；很像的問一下；換工作就換公司，舊紀錄留在舊公司） */
 async function attach(p){
-  if(!linkable(p)){if(p.companyId){const np={...p,companyId:''};await save(np);return{p:np}}return{p}}
+  if(!linkable(p)){if(p.companyId){const old=coOf(p);const np={...p,companyId:''};await save(np);
+      const dropped=old?await askDropEmptyCo(old,np):'';return{p:np,dropped}}return{p}}
   const cur=coOf(p);
   if(cur&&(normCo(cur.company)===normCo(p.company)||(validTaxId(p.taxId)&&p.taxId===cur.taxId))){if(p.logo&&!cur.logo&&!cur.logoOff)await save({...cur,logo:p.logo,logoTone:p.logoTone||''});return{p}}
   let target=findCo(p.company,p.taxId);
@@ -275,7 +281,7 @@ async function saveEdit(){
     if(slotState.edit.front!==editPhotosOrig.front||!editing.thumb!==!slotState.edit.front)editing.thumb=await makeThumb(slotState.edit.front);
     if(['front','back'].every(s=>!slotState.edit[s]||slotOrig.edit[s]))editing.cropV=CROP_V;
     attaching++;let r;try{logStatus(editing);await save(editing);r=await attach(contacts.find(x=>x.id===editing.id)||editing)}finally{attaching--}
-    closeModal($('#mEdit'));S.sel=editing.id;if(isNarrow()){if(history.state&&history.state.modal)history.replaceState({detail:S.sel},'');else if(!(history.state&&history.state.detail))history.pushState({detail:S.sel},'')}refresh();toast(r.co?(r.moved?`已改到「${r.co.company}」，舊公司的紀錄會保留並標示已離職`:r.isNew?`已儲存，並建立「${r.co.company}」公司`:`已儲存，加入「${r.co.company}」`):'已儲存',3000);
+    closeModal($('#mEdit'));S.sel=editing.id;if(isNarrow()){if(history.state&&history.state.modal)history.replaceState({detail:S.sel},'');else if(!(history.state&&history.state.detail))history.pushState({detail:S.sel},'')}refresh();toast(r.co?(r.moved?`已改到「${r.co.company}」，舊公司的紀錄會保留並標示已離職`:r.isNew?`已儲存，並建立「${r.co.company}」公司`:`已儲存，加入「${r.co.company}」`):r.dropped?`已儲存，並刪除了沒有聯絡人的「${r.dropped}」`:'已儲存',3000);
   }catch(e){toast('儲存失敗：'+(e&&e.code==='quota_exceeded'?'雲端空間已滿':(e&&e.message)||'請檢查網路'),4000)}
   finally{btn.disabled=false;btn.textContent='儲存'}
 }

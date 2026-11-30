@@ -162,8 +162,9 @@ async function copyText(text,label,btn){
 function setNotice(html,err){const n=$('#notice');if(!html){n.hidden=true;return}n.hidden=false;n.className='notice'+(err?' err':'');n.innerHTML=html}
 function setSync(t,st){const b=$('#syncBadge');b.querySelector('.stx').textContent=noEmoji(t);b.querySelector('.dot').className='dot '+(st||'')}
 
-const APP_VERSION='2026.11.24-4';
+const APP_VERSION='2026.11.30-1';
 const CHANGELOG=[
+  {v:'2026.11.30-1',items:['把聯絡人改成只有「保險」時，如果原本的公司因此沒有任何聯絡人，會問你要不要一起刪除這家公司，不會再留下空的公司']},
   {v:'2026.11.24-4',items:['自動找名片：比較不會被木紋、反光圍出來的小框騙到（名片通常佔畫面一大塊，太小的框會扣分）；深色名片放在深色木桌上仍可能找錯，找錯時請按「裁切」自己拉四個角']},
   {v:'2026.11.24-3',items:['拍名片改回 iPhone 內建相機（可以拍照或從相簿選），App 自己的框框相機先拿掉','自動找名片更準：深色名片放在深色桌上、旁邊有桌子裂縫或桌緣、鍵盤時，不會再把桌子框進來；名片上有大字或色塊時也不會只切到一半']},
   {v:'2026.11.24-2',items:['手機拍名片改用 App 自己的相機：畫面上有名片形狀的框，對準就好，裁切會準很多（也可以按「相簿」改用系統相機或選照片）','自動找名片四個角更準：找到大概位置後會再仔細對齊一次，比較不用自己微調；名片邊緣印有色條的也找得到']},
