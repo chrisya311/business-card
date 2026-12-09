@@ -361,7 +361,7 @@ function goBack(){if(history.state&&history.state.detail)history.back();else clo
 let skipPop=0;
 addEventListener('popstate',()=>{if(skipPop){skipPop--;return}
   const open=$$('.modal.on');
-  if(open.length){const m=open[open.length-1];const c=m.querySelector('[data-close]');if(c)c.click();else closeModal(m,true);
+  if(open.length){const m=topModal();const c=m.querySelector('[data-close]');if(c)c.click();else closeModal(m,true);
     setTimeout(()=>{if(m.classList.contains('on')&&isNarrow())history.pushState({modal:m.id},'')},300);return}
   const st=history.state&&history.state.detail;
   if(st&&!contacts.some(c=>c.id===st)){if(S.sel)closeDetail();return}

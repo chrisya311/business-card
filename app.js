@@ -6,6 +6,7 @@ document.addEventListener('click',async e=>{
   const t=e.target;
   const close=t.closest('[data-close]');if(close){if(scanCtl)scanCtl.abort();const m=close.closest('.modal');
     if(m.id==='mBatch'&&B.rows.some(r=>r.state==='ok')&&!await confirmBox('還有辨識好、但還沒儲存的名片，確定要關掉嗎？\n（關掉後這些辨識結果會清掉）',{ok:'關掉',danger:true}))return;
+    if(m.id==='mEdit'&&editDirty()&&!await confirmBox('這張名片還沒儲存，確定要關掉嗎？\n（剛剛填的內容會不見）',{ok:'不儲存，關掉',cancel:'繼續編輯',danger:true}))return;
     if(m.id==='mBatch'){if(B.ctl)B.ctl.abort();B.rows=[]}
     closeModal(m);return}
   const it=t.closest('.item');if(it){if(it.dataset.id)select(it.dataset.id);return}
@@ -130,7 +131,7 @@ function followSort(){const on=S.follow==='overdue'||S.follow==='week';
   else if(!on&&S.sortPrev!=null){S.sort=S.sortPrev;S.sortPrev=null}
   $('#fSort').value=S.sort}
 $('#bFilter').onclick=()=>{const f=$('.frow');const o=f.classList.toggle('open');$('#bFilter').setAttribute('aria-expanded',String(o))};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#dlg').classList.contains('on'))return;if($('#zoom').classList.contains('on'))$('#zoom').classList.remove('on');else{const m=topModal();if(m)closeModal(m)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#dlg').classList.contains('on'))return;if($('#zoom').classList.contains('on'))$('#zoom').classList.remove('on');else{const m=topModal();if(m){const c=m.querySelector('[data-close]');if(c)c.click();else closeModal(m)}}}});
 /* ---------- settings UI ---------- */
 function paintProv(){$$('#sProv label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))}
 function fillProvider(p){const cur=AI.get();$('#sKey').value=cur.keys[p]||'';$('#sModel').value=cur.models[p]||PROVIDERS[p].models[0];
