@@ -200,6 +200,12 @@ function paintEditOpts(cur){const f=$('#eForm');const chip=(type,name,k,val,on)=
 function readCat(){const f=$('#eForm');const biz=(f.querySelector('[name=category]:checked')||{}).value||'';const ins=!!(f.querySelector('[name=ins]:checked'));
   return{category:biz||(ins?INS_CAT:''),ins,insOnly:ins&&!biz}}
 function readEditOpts(){const f=$('#eForm');const rc=readCat();return{ins:rc.ins,category:rc.category||(f.querySelector('[name=category]:checked')||{}).value||'',status:(f.querySelector('[name=status]:checked')||{}).value||'',processes:$$('#eProc input:checked').map(i=>i.value),region:f.querySelector('[name=region]').value}}
+/* 還沒儲存就關掉的提醒：打開時記下表單的樣子，關掉前比對有沒有改過 */
+let editSnap0='',editIsNew=false;
+const editSnap=()=>JSON.stringify([...$$('#mEdit input,#mEdit select,#mEdit textarea')].filter(el=>el.type!=='file').map(el=>el.type==='checkbox'||el.type==='radio'?el.checked:el.value).concat([slotState.edit.front||'',slotState.edit.back||'']));
+function editDirty(){if(editSnap()!==editSnap0)return true;
+  // 新名片（包括 AI 剛讀好的）：只要有填任何東西或有照片，關掉就會不見，也要問
+  return editIsNew&&(!!(slotState.edit.front||slotState.edit.back)||[...$$('#eForm input[type=text],#eForm input[type=tel],#eForm input[type=email],#eForm textarea')].some(el=>el.value.trim()))}
 async function openEdit(c,opt={}){
   editing=structuredClone(c||normalize({}));EM=isCo(editing)?'co':'p';
   const isNew=!contacts.some(x=>x.id===editing.id);
@@ -223,6 +229,7 @@ async function openEdit(c,opt={}){
   eAiReset();paintSlots('edit');
   openModal('#mEdit');
   $('#mEdit .mbox').scrollIntoView({block:'start'});
+  editIsNew=isNew;editSnap0=editSnap();
 }
 async function saveCoEdit(){const f=$('#eForm');
   for(const k of CO_FIELDS)editing[k]=half(f.querySelector(`[name=${k}]`).value.trim());

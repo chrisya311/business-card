@@ -361,7 +361,7 @@ function goBack(){if(history.state&&history.state.detail)history.back();else clo
 let skipPop=0;
 addEventListener('popstate',()=>{if(skipPop){skipPop--;return}
   const open=$$('.modal.on');
-  if(open.length){const m=open[open.length-1];const c=m.querySelector('[data-close]');if(c)c.click();else closeModal(m,true);
+  if(open.length){const m=topModal();const c=m.querySelector('[data-close]');if(c)c.click();else closeModal(m,true);
     setTimeout(()=>{if(m.classList.contains('on')&&isNarrow())history.pushState({modal:m.id},'')},300);return}
   const st=history.state&&history.state.detail;
   if(st&&!contacts.some(c=>c.id===st)){if(S.sel)closeDetail();return}
@@ -401,7 +401,7 @@ function fling(D,v){D=Math.max(D,1);
   const paint=x=>{const p=Math.min(Math.max(x/W,0),1);box.style.transform=`translate3d(${x}px,0,0)`;modal.style.background=`rgba(0,0,0,${(.45*(1-p)).toFixed(3)})`};
   const clean=(b,m)=>{b.style.transition=b.style.transform=b.style.boxShadow='';m.style.transition=m.style.background=''};
   document.addEventListener('touchstart',e=>{box=null;if(!isNarrow()||e.touches.length!==1||$('#dlg.on'))return;
-    const m=[...$$('.modal.on')].pop();if(!m)return;const t=e.touches[0];
+    const m=topModal();if(!m)return;const t=e.touches[0];
     if(t.clientX<24)return; // 最左邊交給 iPhone 系統手勢（會關掉這一頁）
     if(e.target.closest('input,textarea,select,.btable,.chips,.cut,.cropbox,.calgrid'))return;
     x0=lastX=t.clientX;y0=t.clientY;lastT=e.timeStamp;dx=0;vx=0;locked=null;modal=m;box=m.querySelector('.mbox');W=window.innerWidth},{passive:true});

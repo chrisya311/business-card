@@ -143,9 +143,11 @@ function dialog1(msg,{ok='確定',cancel='取消',danger=false,text=null}={}){
 const confirmBox=(m,o)=>dialog(m,o);
 const infoBox=(m,o={})=>dialog(m,{cancel:null,...o});
 
+/* 現在畫面上「疊在最上面」的彈窗：先比 z-index（例如「編輯類別」「裁切」會疊在「編輯名片」上面），一樣高再看誰排在後面 */
+function topModal(){let best=null,bz=-Infinity;for(const m of $$('.modal.on')){const z=parseInt(getComputedStyle(m).zIndex,10)||0;if(z>=bz){bz=z;best=m}}return best}
 /* 彈窗打開時，把後面的畫面設成 inert（不能點、按 Tab 也不會跑過去）；關掉後焦點回到原本的按鈕 */
 const Inert=(()=>{let prev=null,was=null;
-  const top=()=>$('#dlg.on')||$('#zoom.on')||$$('.modal.on').pop()||null;   // 疊在最上面的那一層
+  const top=()=>$('#dlg.on')||$('#zoom.on')||topModal();   // 疊在最上面的那一層
   const sync=()=>{const t=top();
     if(t&&!was){const a=document.activeElement;prev=a&&a!==document.body&&!a.matches('input,textarea,select,[contenteditable]')?a:null}
     for(const el of document.body.children){if(el.id==='toast'||el.tagName==='SCRIPT')continue;const off=!!t&&el!==t;if(el.inert!==off)el.inert=off}
@@ -162,8 +164,9 @@ async function copyText(text,label,btn){
 function setNotice(html,err){const n=$('#notice');if(!html){n.hidden=true;return}n.hidden=false;n.className='notice'+(err?' err':'');n.innerHTML=html}
 function setSync(t,st){const b=$('#syncBadge');b.querySelector('.stx').textContent=noEmoji(t);b.querySelector('.dot').className='dot '+(st||'')}
 
-const APP_VERSION='2026.11.30-1';
+const APP_VERSION='2026.12.09-1';
 const CHANGELOG=[
+  {v:'2026.12.09-1',items:['修正：在編輯名片時按「＋」新增類別（或狀態、加工類型等選項），視窗會卡住不能打字；按叉叉還會把整張編輯中的名片關掉。現在恢復正常','修正：從編輯名片打開「裁切」時按鈕按不動的問題；電腦上按 Esc 只會關掉最上面的視窗','編輯名片時還沒按「儲存」就關掉（按叉叉、取消、往右滑或返回），會先問你「確定要關掉嗎？」，不會再一不小心把填好的內容弄丟']},
   {v:'2026.11.30-1',items:['把聯絡人改成只有「保險」時，如果原本的公司因此沒有任何聯絡人，會問你要不要一起刪除這家公司，不會再留下空的公司']},
   {v:'2026.11.24-4',items:['自動找名片：比較不會被木紋、反光圍出來的小框騙到（名片通常佔畫面一大塊，太小的框會扣分）；深色名片放在深色木桌上仍可能找錯，找錯時請按「裁切」自己拉四個角']},
   {v:'2026.11.24-3',items:['拍名片改回 iPhone 內建相機（可以拍照或從相簿選），App 自己的框框相機先拿掉','自動找名片更準：深色名片放在深色桌上、旁邊有桌子裂縫或桌緣、鍵盤時，不會再把桌子框進來；名片上有大字或色塊時也不會只切到一半']},
