@@ -130,7 +130,7 @@ function followSort(){const on=S.follow==='overdue'||S.follow==='week';
   else if(!on&&S.sortPrev!=null){S.sort=S.sortPrev;S.sortPrev=null}
   $('#fSort').value=S.sort}
 $('#bFilter').onclick=()=>{const f=$('.frow');const o=f.classList.toggle('open');$('#bFilter').setAttribute('aria-expanded',String(o))};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#dlg').classList.contains('on'))return;if($('#zoom').classList.contains('on'))$('#zoom').classList.remove('on');else{const m=$$('.modal.on').pop();if(m)closeModal(m)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#dlg').classList.contains('on'))return;if($('#zoom').classList.contains('on'))$('#zoom').classList.remove('on');else{const m=topModal();if(m)closeModal(m)}}});
 /* ---------- settings UI ---------- */
 function paintProv(){$$('#sProv label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))}
 function fillProvider(p){const cur=AI.get();$('#sKey').value=cur.keys[p]||'';$('#sModel').value=cur.models[p]||PROVIDERS[p].models[0];
