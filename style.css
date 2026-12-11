@@ -387,7 +387,7 @@ textarea.grow{min-height:150px;resize:none;line-height:1.6;overflow:hidden}
 .rres label{min-width:64px;justify-content:center}
 .addrun{width:100%;margin-top:10px;height:44px}
 .tsum .tb{color:var(--ink)}
-.vt[data-vedit]{cursor:pointer;border-radius:12px}
+.vt[data-vedit]{border-radius:12px;-webkit-user-select:text;user-select:text}
 .vt .ty .sp{flex:1}
 .vt .x+.x{margin-left:0}
 .tsum{margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--chip);font-size:13px;color:var(--sub);line-height:1.6}

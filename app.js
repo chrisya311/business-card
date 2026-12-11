@@ -56,7 +56,6 @@ document.addEventListener('click',async e=>{
   const vpd=t.closest('[data-vpdel]');if(vpd){if(await confirmBox('刪除這張照片？',{ok:'刪除',danger:true})){const pid=vpd.dataset.vpdel;const c=own(vpd);
     const nc={...c,visits:c.visits.map(x=>x.id===vpd.dataset.v?{...x,photos:(x.photos||[]).filter(p=>p.id!==pid)}:x),deletedPhotos:[...(c.deletedPhotos||[]),pid]};
     await VP.del(pid);await save(nc).catch(()=>toast('刪除失敗'));renderDetail()}return}
-  const ve=t.closest('[data-vedit]');if(ve&&!t.closest('button,a,img,.vph')){openVisit(own(ve),ve.dataset.vedit);return}
   const vd=t.closest('[data-vdel]');if(vd){if(await confirmBox('刪除這筆紀錄？',{ok:'刪除',danger:true})){const c=own(vd);const gone=c.visits.find(v=>v.id===vd.dataset.vdel);for(const ph of (gone&&gone.photos)||[])await VP.del(ph.id);const nc={...c,visits:c.visits.filter(v=>v.id!==vd.dataset.vdel),deletedVisits:[...(c.deletedVisits||[]),vd.dataset.vdel]};await save(nc).catch(()=>toast('刪除失敗'));refresh()}return}
 });
 document.addEventListener('click',async e=>{
