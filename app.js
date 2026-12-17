@@ -50,6 +50,7 @@ document.addEventListener('click',async e=>{
   const own=el=>{const o=el.closest('[data-o]');return (o&&contacts.find(x=>x.id===o.dataset.o))||c};
   const veb=t.closest('[data-vedit-btn]');if(veb){openVisit(own(veb),veb.dataset.veditBtn);return}
   if(t.closest('[data-padd]')){pickVisitPhotos(null);return}
+  if(t.closest('[data-ppaste]')){pasteVisitPhotos();return}
   const pd=t.closest('[data-pdel]');if(pd){vPend.splice(+pd.dataset.pdel,1);paintPend();saveDraft();return}
   const pxd=t.closest('[data-pxdel]');if(pxd){VS.removed.push(pxd.dataset.pxdel);paintPend();saveDraft();return}
   const va=t.closest('[data-vpadd]');if(va){pickVisitPhotos(va.dataset.vpadd,own(va).id);return}
