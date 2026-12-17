@@ -149,10 +149,10 @@ function readBdYear(){const v=half($('#eBdY').value).replace(/\D/g,'');if(!v)ret
 $('#eBdM').onchange=paintBdDays;$('#eBdY').addEventListener('change',paintBdDays);
 function fillBirthday(s){const b=bdParts(s);$('#eBdM').value=b?b.m:'';$('#eBdY').value=b&&b.y?b.y:'';paintBdDays();$('#eBdD').value=b?b.d:''}
 function readBirthday(){const m=+$('#eBdM').value,d=+$('#eBdD').value,y=readBdYear();if(!m||!d)return '';return (y?y+'-':'')+pad(m)+'-'+pad(d)}
-function addCarRow(x={plate:'',exp:''},focus){const d=document.createElement('div');d.className='car-row';
-  d.innerHTML=`<label><small>車牌</small><input type="text" data-cp value="${esc(x.plate)}" placeholder="例：ABC-1234" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></label><label><small>保險到期日</small><input type="date" data-ce value="${esc(x.exp)}"></label><button type="button" class="btn sm danger" data-cdel title="刪除這台車" aria-label="刪除這台車">${ic('trash')}</button>`;
+function addCarRow(x={plate:'',exp:''},focus){const d=document.createElement('div');d.className='car-row';if(x.lead)d.dataset.lead='1';
+  d.innerHTML=`<label><small>車牌</small><input type="text" data-cp value="${esc(x.plate)}" placeholder="例：ABC-1234" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></label><label><small>${x.lead?'別家保險到期（待開發）':'保險到期日'}</small><input type="date" data-ce value="${esc(x.exp)}"></label><button type="button" class="btn sm danger" data-cdel title="刪除這台車" aria-label="刪除這台車">${ic('trash')}</button>`;
   $('#eCars').appendChild(d);if(focus)d.querySelector('[data-cp]').focus()}
-const readCars=()=>$$('#eCars .car-row').map(r=>({plate:fmtPlate(r.querySelector('[data-cp]').value),exp:r.querySelector('[data-ce]').value})).filter(x=>x.plate||x.exp);
+const readCars=()=>$$('#eCars .car-row').map(r=>({plate:fmtPlate(r.querySelector('[data-cp]').value),exp:r.querySelector('[data-ce]').value,...(r.dataset.lead?{lead:true}:{})})).filter(x=>x.plate||x.exp);
 $('#eAddCar').onclick=()=>addCarRow(undefined,true);
 $('#eCars').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(b)b.closest('.car-row').remove()});
 /* 車牌：打字時就轉成大寫（注音輸入法組字中先不動），離開欄位時整理成「ABC-1234」 */

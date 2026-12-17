@@ -490,6 +490,8 @@ body.catswipe .list .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 .car-row .btn{height:44px}
 .plate{font-weight:700;font-size:16px}
 .kv>.btn.sm{align-self:center;flex:none}
+.carbtns{display:flex;flex-direction:column;gap:6px;align-self:center;flex:none}
+.carbtns .btn{justify-content:flex-start}
 .cpb{border:0;background:none;color:var(--sub);width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;flex:none;vertical-align:middle;cursor:pointer}
 .cpb svg{width:17px;height:17px}
 .cpb:hover{color:var(--pri);background:var(--chip)}

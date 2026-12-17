@@ -121,14 +121,23 @@ const lastVisit=c=>[...c.visits].sort((a,b)=>(b.date||'').localeCompare(a.date||
 /* ---------- 保險到期 ---------- */
 const isIns=c=>!isCo(c)&&hasIns(c);
 /* 這個人最快到期的那台車（已過期的也算），沒有就回傳 null */
-function insNext(c){if(!isIns(c))return null;let best=null;for(const x of c.cars||[])if(x.exp&&(!best||x.exp<best.exp))best=x;return best}
+/* 待開發的車（保險在別家）：到期日過了就自動當成明年同一天，不用每年手動改；到期前 30 天才提醒去開發 */
+const LEAD_DAYS=30;
+const nextYear=e=>{const d=new Date(e+'T00:00:00');d.setFullYear(d.getFullYear()+1);return ymd(d)};
+const carExp=x=>{if(!x||!x.exp)return '';if(!x.lead)return x.exp;let e=x.exp;for(let i=0;i<60&&e<today();i++)e=nextYear(e);return e};
+const leadDue=x=>!!(x&&x.lead&&x.exp&&daysBetween(today(),carExp(x))<=LEAD_DAYS);
+/* 這個人最快到期、需要提醒的那台車（已過期的也算；待開發的車只在到期前 30 天內才算），沒有就回傳 null */
+function insNext(c){if(!isIns(c))return null;let best=null;for(const x of c.cars||[])if(x.exp&&(!x.lead||leadDue(x))&&(!best||carExp(x)<carExp(best)))best=x;return best}
 /* 符合目前「保險到期」篩選的那台車（好幾台都符合時取最早的） */
 function insMatch(c){if(!isIns(c)||!S.ins)return null;let best=null;
-  for(const x of c.cars||[]){if(!x.exp)continue;const d=daysBetween(today(),x.exp);if(S.ins==='od'?d>=0:(d<0||d>+S.ins))continue;if(!best||x.exp<best.exp)best=x}return best}
-const insDays=x=>x&&x.exp?daysBetween(today(),x.exp):null;
+  for(const x of c.cars||[]){if(!x.exp)continue;
+    if(S.ins==='lead'){if(!x.lead)continue}   // 「待開發」名單：只看待開發的車
+    else{if(x.lead)continue;const d=daysBetween(today(),x.exp);if(S.ins==='od'?d>=0:(d<0||d>+S.ins))continue}   // 到期篩選：不含待開發的車
+    if(!best||carExp(x)<carExp(best))best=x}return best}
+const insDays=x=>x&&x.exp?daysBetween(today(),carExp(x)):null;
 const insText=d=>d<0?`已過期 ${-d} 天`:d===0?'今天到期':`${d} 天後到期`;
 const insCls=d=>d==null?'':d<0?'od':d<=30?'wk':'';
-const INS_RANGES=[['','全部'],['od','已過期'],['30','30 天內到期'],['60','60 天內到期'],['90','90 天內到期']];
+const INS_RANGES=[['','全部'],['od','已過期'],['30','30 天內到期'],['60','60 天內到期'],['90','90 天內到期'],['lead','待開發']];
 /* 生日 */
 function bdText(c){const b=bdParts(c.birthday);if(!b)return '';const t=new Date(today()+'T00:00:00');let y=t.getFullYear();
   const next=yy=>{const d=new Date(yy,b.m-1,b.m===2&&b.d===29&&new Date(yy,1,29).getMonth()!==1?28:b.d);return d};
@@ -161,7 +170,7 @@ function filtered(){
     return true;
   });
   const cmp=(a,b)=>a.localeCompare(b,'zh-Hant');
-  if(S.ins&&S.cat===INS_CAT)return arr.sort((a,b)=>insMatch(a).exp.localeCompare(insMatch(b).exp));
+  if(S.ins&&S.cat===INS_CAT)return arr.sort((a,b)=>carExp(insMatch(a)).localeCompare(carExp(insMatch(b))));
   // 公司那一列的「最近更新」：公司本身或底下任何一位聯絡人最後修改的時間
   const upd=new Map();const rowUpd=c=>{if(!upd.has(c.id))upd.set(c.id,isCo(c)?[c.updated||'',...peopleOf(c).map(p=>p.updated||'')].sort().pop():c.updated||'');return upd.get(c.id)};
   return arr.sort((a,b)=>{switch(S.sort){
@@ -173,7 +182,9 @@ function filtered(){
 
 /* ---------- render list ---------- */
 /* 清單上：保險 60 天內到期（或已過期）才顯示，篩選保險到期時一定顯示 */
-function insBadge(c){const x=(S.ins&&S.cat===INS_CAT&&insMatch(c))||insNext(c),d=insDays(x);if(d==null||(d>60&&!(S.ins&&S.cat===INS_CAT)))return '';return `<span class="badge ${insCls(d)}" title="${esc(x.plate)}">${ic('car')}${d<0?'保險過期':d===0?'保險今天到期':`保險 ${d} 天`}</span>`}
+function insBadge(c){const x=(S.ins&&S.cat===INS_CAT&&insMatch(c))||insNext(c),d=insDays(x);if(d==null||(d>60&&!(S.ins&&S.cat===INS_CAT)))return '';
+  if(x.lead)return `<span class="badge ${d<=LEAD_DAYS?'wk':''}" title="${esc(x.plate)}">${ic('car')}待開發 ${d===0?'今天到期':d+' 天'}</span>`;
+  return `<span class="badge ${insCls(d)}" title="${esc(x.plate)}">${ic('car')}${d<0?'保險過期':d===0?'保險今天到期':`保險 ${d} 天`}</span>`}
 let listReuse=null,listVer=0,catPrebuild=null;   // 左右滑換類別時，直接搬用已經準備好的那頁，不用重新產生
 function listHTML(arr){
   if(!contacts.length)return `<div class="empty" style="margin-top:30px"><div class="big">${ic('card')}</div>還沒有名片<br><button class="bigbtn" data-scan>${ic('cam')}拍第一張名片</button></div>`;
@@ -306,9 +317,10 @@ function renderCompany(co){
 }
 /* 保險類別：每台車的車牌和保險到期日，可以直接按「已續保」把到期日往後延一年 */
 function carsBlock(c){const cars=c.cars||[];if(!isIns(c)&&!cars.length)return '';
-  const row=(x,i)=>{const d=insDays(x);return `<div class="kv"><span class="k">${ic('car')}</span><div style="flex:1;min-width:0"><div class="kl">車牌</div><div class="kvv"><b class="plate">${esc(x.plate||'（沒填車牌）')}</b></div>
-      <div class="kl" style="margin-top:4px">保險到期</div><div class="kvv">${x.exp?`${fmtD(x.exp)}・<span class="badge ${insCls(d)}">${insText(d)}</span>`:'<span style="color:var(--sub)">還沒填</span>'}</div></div>
-      ${x.exp?`<button class="btn sm" data-renew="${i}" title="到期日往後延一年">${ic('refresh')}已續保 +1 年</button>`:''}</div>`};
+  const row=(x,i)=>{const d=insDays(x),lead=!!x.lead;return `<div class="kv"><span class="k">${ic('car')}</span><div style="flex:1;min-width:0"><div class="kl">車牌</div><div class="kvv"><b class="plate">${esc(x.plate||'（沒填車牌）')}</b>${lead?' <span class="badge c-purple">待開發</span>':''}</div>
+      <div class="kl" style="margin-top:4px">${lead?'別家保險到期':'保險到期'}</div><div class="kvv">${x.exp?`${fmtD(carExp(x))}・<span class="badge ${lead?(d<=LEAD_DAYS?'wk':''):insCls(d)}">${lead&&d>LEAD_DAYS?`${d} 天後到期，前 ${LEAD_DAYS} 天提醒`:insText(d)}</span>`:'<span style="color:var(--sub)">還沒填</span>'}</div></div>
+      ${x.exp?`<div class="carbtns">${lead?`<button class="btn sm" data-unlead="${i}" title="這台車的保險改給你保了">${ic('check')}改成已承保</button>`
+        :`<button class="btn sm" data-renew="${i}" title="到期日往後延一年">${ic('refresh')}已續保 +1 年</button><button class="btn sm" data-lead="${i}" title="保險在別家，先不提醒到期">${ic('users')}待開發</button>`}</div>`:''}</div>`};
   return `<div class="gh">車輛與保險・${cars.length} 台</div><div class="dgrp glass">${cars.map(row).join('')||`<div style="color:var(--sub);font-size:14px;padding:12px 16px">還沒有車牌和保險日期，按「編輯」新增</div>`}</div>`}
 function renderPerson(c){
   const co=coOf(c);

@@ -164,8 +164,9 @@ async function copyText(text,label,btn){
 function setNotice(html,err){const n=$('#notice');if(!html){n.hidden=true;return}n.hidden=false;n.className='notice'+(err?' err':'');n.innerHTML=html}
 function setSync(t,st){const b=$('#syncBadge');b.querySelector('.stx').textContent=noEmoji(t);b.querySelector('.dot').className='dot '+(st||'')}
 
-const APP_VERSION='2026.12.17-1';
+const APP_VERSION='2026.12.17-2';
 const CHANGELOG=[
+  {v:'2026.12.17-2',items:['保險的車可以標成「待開發」（保險在別家）：不會再顯示過期或快到期的提醒；到期日過了會自動算明年，每年到期前 30 天提醒你去開發','首頁「保險」篩選多一個「待開發」名單，照到期日排序；拿到保單後按「改成已承保」就會恢復到期提醒']},
   {v:'2026.12.17-1',items:['拜訪／聯絡紀錄可以用複製貼上加照片：電腦按 Ctrl+V（Mac 按 ⌘+V）；iPhone 在「內容」欄長按 →「貼上」，或按照片區的「貼上照片」']},
   {v:'2026.12.11-1',items:['拜訪／聯絡紀錄：點紀錄內容不會再直接進入編輯，可以放心選取、複製文字；要修改請按右上角的鉛筆按鈕']},
   {v:'2026.12.09-1',items:['修正：在編輯名片時按「＋」新增類別（或狀態、加工類型等選項），視窗會卡住不能打字；按叉叉還會把整張編輯中的名片關掉。現在恢復正常','修正：從編輯名片打開「裁切」時按鈕按不動的問題；電腦上按 Esc 只會關掉最上面的視窗','編輯名片時還沒按「儲存」就關掉（按叉叉、取消、往右滑或返回），會先問你「確定要關掉嗎？」，不會再一不小心把填好的內容弄丟']},
@@ -280,7 +281,7 @@ function normalize(c){
   o.addresses.forEach(a=>{a.label=half(a.label);a.address=half(a.address)});
   {const b=bdParts(o.birthday);o.birthday=b?(b.y?b.y+'-':'')+pad(b.m)+'-'+pad(b.d):''}
   if(typeof o.cars==='string')o.cars=o.cars.split(/[、;；\n]/).map(t=>{const m=t.match(/^\s*(.*?)\s*(?:[（(]\s*(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})\s*[)）])?\s*$/);return m?{plate:m[1]==='（無車牌）'?'':m[1],exp:m[2]?`${m[2]}-${pad(m[3])}-${pad(m[4])}`:''}:null}).filter(Boolean);
-  o.cars=(Array.isArray(o.cars)?o.cars:[]).map(x=>({plate:fmtPlate(x&&x.plate),exp:/^\d{4}-\d{2}-\d{2}$/.test(x&&x.exp)?x.exp:''})).filter(x=>x.plate||x.exp);
+  o.cars=(Array.isArray(o.cars)?o.cars:[]).map(x=>({plate:fmtPlate(x&&x.plate),exp:/^\d{4}-\d{2}-\d{2}$/.test(x&&x.exp)?x.exp:'',...(x&&x.lead?{lead:true}:{})})).filter(x=>x.plate||x.exp);
   return o;
 }
 /* 狀態改變時記下日期（例：哪天變成「已成交」），工作報告用；只在「編輯」儲存時呼叫 */

@@ -11,7 +11,7 @@ function calBuild(y0,y1){const ev=new Map();const add=(d,e)=>{if(!ev.has(d))ev.s
     if(!isCo(c)){const b=bdParts(c.birthday);
       if(b)for(let y=y0;y<=y1;y++){if(b.y&&y<b.y)continue;const dd=b.m===2&&b.d===29&&new Date(y,1,29).getMonth()!==1?28:b.d;
         add(`${y}-${pad(b.m)}-${pad(dd)}`,{t:'bd',id:c.id,title:c.name,sub:b.y&&y>b.y?`${y-b.y} 歲生日`:'生日'})}
-      for(const x of c.cars||[])if(x.exp)add(x.exp,{t:'ins',id:c.id,title:c.name,sub:`${x.plate||'車'} 保險到期`})}
+      for(const x of c.cars||[])if(x.exp)add(carExp(x),{t:'ins',id:c.id,title:c.name,sub:x.lead?`${x.plate||'車'} 待開發（別家保險到期）`:`${x.plate||'車'} 保險到期`})}
     // 過去的紀錄：哪天跟哪間聯絡過（拜訪、試刀、電話…全部）
     for(const v of c.visits||[])if(v.date){const who=isCo(c)?(v.whoN||[]).filter(Boolean).join('、'):'';const ct=String(v.content||v.next||'').replace(/\s+/g,' ').trim();
       add(v.date,{t:'vs',id:c.id,title:isCo(c)?c.company:(c.company?`${c.name}（${c.company}）`:c.name),sub:[v.type,who,ct.length>24?ct.slice(0,24)+'…':ct].filter(Boolean).join('・')})}
