@@ -164,8 +164,9 @@ async function copyText(text,label,btn){
 function setNotice(html,err){const n=$('#notice');if(!html){n.hidden=true;return}n.hidden=false;n.className='notice'+(err?' err':'');n.innerHTML=html}
 function setSync(t,st){const b=$('#syncBadge');b.querySelector('.stx').textContent=noEmoji(t);b.querySelector('.dot').className='dot '+(st||'')}
 
-const APP_VERSION='2026.12.11-1';
+const APP_VERSION='2026.12.17-1';
 const CHANGELOG=[
+  {v:'2026.12.17-1',items:['拜訪／聯絡紀錄可以用複製貼上加照片：電腦按 Ctrl+V（Mac 按 ⌘+V）；iPhone 在「內容」欄長按 →「貼上」，或按照片區的「貼上照片」']},
   {v:'2026.12.11-1',items:['拜訪／聯絡紀錄：點紀錄內容不會再直接進入編輯，可以放心選取、複製文字；要修改請按右上角的鉛筆按鈕']},
   {v:'2026.12.09-1',items:['修正：在編輯名片時按「＋」新增類別（或狀態、加工類型等選項），視窗會卡住不能打字；按叉叉還會把整張編輯中的名片關掉。現在恢復正常','修正：從編輯名片打開「裁切」時按鈕按不動的問題；電腦上按 Esc 只會關掉最上面的視窗','編輯名片時還沒按「儲存」就關掉（按叉叉、取消、往右滑或返回），會先問你「確定要關掉嗎？」，不會再一不小心把填好的內容弄丟']},
   {v:'2026.11.30-1',items:['把聯絡人改成只有「保險」時，如果原本的公司因此沒有任何聯絡人，會問你要不要一起刪除這家公司，不會再留下空的公司']},

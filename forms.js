@@ -18,7 +18,7 @@ function paintWho(sel,other){const c=contacts.find(x=>x.id===VS.cid);const box=$
 const draftKey=(cid,vid)=>'mpgj.vdraft.'+cid+'.'+(vid||'new');
 function paintPend(){const el=$('#vPend');if(!el)return;
   el.innerHTML=VS.photos.filter(p=>!VS.removed.includes(p.id)).map(p=>`<div class="th"><img data-vp="${p.id}" data-zoom alt="拜訪照片"><button data-pxdel="${p.id}" title="移除" aria-label="移除這張照片">${ic('x')}</button></div>`).join('')
-    +vPend.map((d,i)=>`<div class="th"><img src="${d}" data-zoom alt=""><button data-pdel="${i}" title="移除" aria-label="移除">${ic('x')}</button></div>`).join('')+`<button class="add" data-padd>${ic('cam')}加照片</button>`;
+    +vPend.map((d,i)=>`<div class="th"><img src="${d}" data-zoom alt=""><button data-pdel="${i}" title="移除" aria-label="移除">${ic('x')}</button></div>`).join('')+`<button class="add" data-padd>${ic('cam')}加照片</button>`+(canPasteImg()?`<button class="add" data-ppaste>${ic('copy')}貼上照片</button>`:'');
   el.querySelectorAll('img[data-vp]').forEach(async img=>{const src=await VP.get(img.dataset.vp,VS.cid);if(src)img.src=src})}
 function growTA(){const t=$('#vContent');t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
 function paintTrial(){const tr=$('#vType').value==='試刀';$('#vTrial').hidden=!tr;
@@ -112,13 +112,31 @@ $('#vWho').addEventListener('click',e=>{const l=e.target.closest('[data-who]');i
 $('#vDraftClr').onclick=async()=>{if(!await confirmBox('清除這份草稿？\n（還沒儲存的內容和照片都會清掉）',{ok:'清除',danger:true}))return;
   clearDraft();vPend=[];VS.removed=[];const c=contacts.find(x=>x.id===VS.cid);fillVisitForm(visitBase(c||{visits:[]},VS.vid,VS.preWho));showDraftBar(null);paintPend();toast('已清除草稿')};
 const vpInput=document.createElement('input');vpInput.type='file';vpInput.accept='image/*';vpInput.multiple=true;vpInput.hidden=true;document.body.appendChild(vpInput);
-vpInput.onchange=async()=>{const files=[...vpInput.files];if(!files.length)return;const out=[];
-  for(const f of files){try{out.push(await fileToPhoto(f))}catch(e){toast(e.message)}}
-  if(vPhotoTarget===null){vPend=vPend.concat(out);paintPend();saveDraft();return}
+/* 把圖片加進正在編輯的紀錄（選照片、貼上照片都走這裡） */
+async function addVisitImages(files){const out=[];for(const f of files){try{out.push(await fileToPhoto(f))}catch(e){toast(e.message)}}
+  if(!out.length)return 0;vPend=vPend.concat(out);paintPend();saveDraft();return out.length}
+vpInput.onchange=async()=>{const files=[...vpInput.files];if(!files.length)return;
+  if(vPhotoTarget===null){await addVisitImages(files);return}
+  const out=[];for(const f of files){try{out.push(await fileToPhoto(f))}catch(e){toast(e.message)}}
   const c=contacts.find(x=>x.id===(vPhotoOwner||S.sel));if(!c)return;const v=c.visits.find(x=>x.id===vPhotoTarget);if(!v)return;
   const add=[];for(const d of out){const id=uid();await VP.put(id,d,c.id);add.push({id,h:hashStr(d)})}
   const nc={...c,visits:c.visits.map(x=>x.id===v.id?{...x,photos:[...(x.photos||[]),...add]}:x)};
   try{await save(nc);renderDetail();toast(`已加入 ${add.length} 張照片`)}catch(_){toast('儲存失敗')}};
+/* ---------- 用複製貼上加照片 ----------
+   1. 紀錄視窗開著時直接貼上（電腦 Ctrl/⌘+V；iPhone 在內容欄長按 →「貼上」）：剪貼簿裡是圖片就加成照片，是文字就照常貼進欄位
+   2. 「貼上照片」按鈕：讀剪貼簿裡的圖片（iPhone 會跳出「貼上」小框要你按一下確認） */
+const canPasteImg=()=>!!(navigator.clipboard&&navigator.clipboard.read);
+document.addEventListener('paste',async e=>{const m=topModal();if(!m||m.id!=='mVisit')return;
+  const dt=e.clipboardData;if(!dt)return;
+  const files=[...(dt.files||[])].filter(f=>/^image\//.test(f.type));
+  if(!files.length)for(const it of dt.items||[])if(it.kind==='file'&&/^image\//.test(it.type)){const f=it.getAsFile();if(f)files.push(f)}
+  if(!files.length)return;   // 不是圖片：讓文字照常貼上
+  e.preventDefault();const n=await addVisitImages(files);if(n)toast(`已貼上 ${n} 張照片`)});
+async function pasteVisitPhotos(){
+  let items;try{items=await navigator.clipboard.read()}catch(e){toast(e&&e.name==='NotAllowedError'?'沒有讀取剪貼簿的權限。也可以在「內容」欄長按 →「貼上」':'讀不到剪貼簿，可以在「內容」欄長按 →「貼上」',4000);return}
+  const files=[];for(const it of items){const t=it.types.find(x=>/^image\//.test(x));if(t){try{const b=await it.getType(t);files.push(new File([b],'paste.'+(t.split('/')[1]||'png'),{type:t}))}catch(_){}}}
+  if(!files.length){toast('剪貼簿裡沒有圖片，請先複製一張照片');return}
+  const n=await addVisitImages(files);if(n)toast(`已貼上 ${n} 張照片`)}
 function pickVisitPhotos(target,owner){vPhotoTarget=target;vPhotoOwner=owner||null;vpInput.value='';vpInput.click()}
 async function storePend(){const arr=[];for(const d of vPend){const id=uid();await VP.put(id,d,VS.cid);arr.push({id,h:hashStr(d)})}vPend=[];return arr}
 
