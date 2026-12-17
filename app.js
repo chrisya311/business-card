@@ -40,6 +40,15 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText(txt);toast('已複製，貼給 Claude 就可以')}catch(_){await infoBox('請長按下面的文字全選後複製，再貼給 Claude：',{text:txt,ok:'關閉'})}
     return}
   if(t.closest('#fDone')){c.nextFollow='';c.followTime='';await save(c).catch(()=>toast('儲存失敗'));refresh();toast('已清除跟進日期，記得記一筆紀錄');openVisit(c,null,{ins:!isCo(c)&&!!coOf(c)});return}
+  const ld=t.closest('[data-lead]');if(ld){const i=+ld.dataset.lead;const x=(c.cars||[])[i];if(!x||!x.exp)return;
+    // 這次的到期日已經在 30 天內（或過了）：這次來不及了，直接算下一年
+    let exp=x.exp;for(let k=0;k<60&&daysBetween(today(),exp)<=LEAD_DAYS;k++)exp=nextYear(exp);
+    const late=exp!==x.exp;
+    if(!await confirmBox(`${x.plate||'這台車'} 改成「待開發」？\n\n保險在別家，之後不會再顯示過期或快到期的提醒；每年到期前 ${LEAD_DAYS} 天會再提醒你去開發。`+(late?`\n\n這次的到期日 ${fmtD(x.exp)} ${daysBetween(today(),x.exp)<0?'已經過了':'快到了'}，下次提醒在 ${fmtD(exp)} 到期前。`:''),{ok:'改成待開發'}))return;
+    const nc={...c,cars:c.cars.map((y,j)=>j===i?{...y,exp,lead:true}:y)};await save(nc).catch(()=>toast('儲存失敗'));refresh();toast(`${x.plate||'這台車'} 已改成待開發`);return}
+  const ul=t.closest('[data-unlead]');if(ul){const i=+ul.dataset.unlead;const x=(c.cars||[])[i];if(!x)return;const exp=carExp(x);
+    if(!await confirmBox(`${x.plate||'這台車'} 改成已承保？\n\n會恢復到期提醒，到期日是 ${fmtD(exp)}。如果新保單的日期不一樣，請按「編輯」修改。`,{ok:'改成已承保'}))return;
+    const nc={...c,cars:c.cars.map((y,j)=>{if(j!==i)return y;const {lead,...rest}=y;return {...rest,exp}})};await save(nc).catch(()=>toast('儲存失敗'));refresh();toast(`${x.plate||'這台車'} 已改成已承保`);return}
   const rn=t.closest('[data-renew]');if(rn){const i=+rn.dataset.renew;const x=(c.cars||[])[i];if(!x||!x.exp)return;
     const d=new Date(x.exp+'T00:00:00');d.setFullYear(d.getFullYear()+1);const exp=ymd(d);
     if(!await confirmBox(`${x.plate||'這台車'} 已經續保了嗎？\n\n保險到期日會從 ${fmtD(x.exp)} 改成 ${fmtD(exp)}。`,{ok:'已續保'}))return;
