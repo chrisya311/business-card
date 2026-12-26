@@ -157,7 +157,7 @@ $('#bSettings').onclick=openSettings;
 $('#sLog').onclick=()=>{$('#logBody').innerHTML=changelogHTML(CHANGELOG);openModal('#mLog')};
 $('#sProv').addEventListener('change',e=>{paintProv();fillProvider(e.target.value)});
 $('#sShow').onclick=()=>{const k=$('#sKey');k.type=k.type==='password'?'text':'password'};
-$('#sSave').onclick=()=>{const p=($('#sProv input:checked')||{}).value||'claude';AI.set(p,$('#sKey').value.trim(),$('#sModel').value.trim());closeModal($('#mSettings'));toast('設定已儲存');};
+$('#sSave').onclick=async()=>{if(inboxPending()&&!await inboxTest())return;const p=($('#sProv input:checked')||{}).value||'claude';AI.set(p,$('#sKey').value.trim(),$('#sModel').value.trim());closeModal($('#mSettings'));toast('設定已儲存');};
 $('#sTest').onclick=async()=>{
   const p=($('#sProv input:checked')||{}).value||'claude';const key=$('#sKey').value.trim();const model=$('#sModel').value.trim()||PROVIDERS[p].models[0];
   const out=$('#sTestRes');if(!key){out.textContent='請先貼上金鑰';return}
