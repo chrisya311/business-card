@@ -113,7 +113,8 @@
       <div class="sec" style="margin-top:18px">收件匣（跟 Claude 講，自動收進來）</div>
       <label class="f" style="margin-top:10px"><span>收件匣網址</span><input type="text" inputmode="url" id="ibUrl" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></label>
       <label class="f" style="margin-top:10px"><span>鑰匙（跟 Cloudflare 的 APP_KEY 一樣）</span><input type="password" id="ibKey" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-      <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="ibSave">儲存並測試</button><button type="button" class="btn" id="ibGen">產生新鑰匙並複製</button><button type="button" class="btn danger" id="ibOff" hidden>停用</button><span id="ibRes" style="font-size:13.5px"></span></div>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="ibSave">儲存並測試</button><button type="button" class="btn" id="ibGen">產生新鑰匙並複製</button><button type="button" class="btn danger" id="ibOff" hidden>停用</button></div>
+      <div id="ibRes" class="ibres" role="status"></div>
       </div>
       <div class="sec" style="margin-top:18px">資料與備份</div>
       <div style="font-size:14px;line-height:1.8;margin-top:10px">資料全部存在這台裝置。<br>上次完整備份：<b id="sLastBackup">從未備份</b><br><span id="sStorage" style="color:var(--sub);font-size:13px"></span></div>

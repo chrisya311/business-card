@@ -95,15 +95,20 @@ $('#inboxBar').onclick=()=>{paintInbox();openModal('#mInbox')};
 
 /* ---------- 設定（平常看不到） ---------- */
 let inboxTaps=[],inboxShow=false;
-function paintInboxCfg(){const c=Inbox.cfg();$('#inboxSec').hidden=!(inboxShow||c);$('#ibUrl').value=c?c.url:'';$('#ibKey').value=c?c.key:'';$('#ibOff').hidden=!c;$('#ibRes').textContent=''}
+function paintInboxCfg(){const c=Inbox.cfg();$('#inboxSec').hidden=!(inboxShow||c);$('#ibUrl').value=c?c.url:'';$('#ibKey').value=c?c.key:'';$('#ibOff').hidden=!c;$('#ibRes').textContent='';$('#ibRes').className='ibres'}
 $('#mSettings h2').addEventListener('click',()=>{const n=Date.now();inboxTaps=[...inboxTaps.filter(t=>n-t<2500),n];if(inboxTaps.length>=5){inboxTaps=[];inboxShow=true;paintInboxCfg();$('#inboxSec').scrollIntoView({block:'center'})}});
 $('#bSettings').addEventListener('click',()=>{inboxShow=false;paintInboxCfg()});
 $('#ibGen').onclick=async()=>{const a=crypto.getRandomValues(new Uint8Array(24));$('#ibKey').value=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');await copyText($('#ibKey').value,'鑰匙')};
-$('#ibSave').onclick=async()=>{const url=$('#ibUrl').value.trim().replace(/\/+$/,''),key=$('#ibKey').value.trim(),r=$('#ibRes');
-  if(!/^https:\/\/[^\s/]+$/.test(url)||!key){r.textContent='請填收件匣網址（https:// 開頭）和鑰匙';return}
-  r.textContent='連線中…';
-  try{const j=await Inbox.api('/items',{},{url,key});if(!Array.isArray(j.items))throw{};Inbox.setCfg({url,key});paintInboxCfg();r.textContent=`連線成功，目前有 ${j.items.length} 筆`;Inbox.check(true)}
-  catch(e){r.textContent=e&&(e.status===401||e.status===403)?'鑰匙不對，請確認跟 Cloudflare 的 APP_KEY 一樣':'連不上收件匣，請檢查網址'}};
+/* 測試連線，成功才存；結果用整條色塊顯示，回傳有沒有成功 */
+function inboxSay(t,ok){const r=$('#ibRes');r.textContent=t;r.className='ibres'+(ok===true?' ok':ok===false?' no':'');r.scrollIntoView({block:'nearest'})}
+/* 按最下面的「儲存設定」時：收件匣有填但還沒存過，就一起測試 */
+const inboxPending=()=>{if($('#inboxSec').hidden)return false;const c=Inbox.cfg()||{url:'',key:''};return $('#ibUrl').value.trim().replace(/\/+$/,'')!==c.url||$('#ibKey').value.trim()!==c.key};
+async function inboxTest(){const url=$('#ibUrl').value.trim().replace(/\/+$/,''),key=$('#ibKey').value.trim();
+  if(!/^https:\/\/[^\s/]+$/.test(url)||!key){inboxSay('還沒填完：網址（https:// 開頭）和鑰匙都要填',false);return false}
+  inboxSay('連線中…');
+  try{const j=await Inbox.api('/items',{},{url,key});if(!Array.isArray(j.items))throw{};Inbox.setCfg({url,key});paintInboxCfg();inboxSay(`✓ 連線成功，目前有 ${j.items.length} 筆`,true);Inbox.check(true);return true}
+  catch(e){inboxSay(e&&(e.status===401||e.status===403)?'✗ 鑰匙不對，請確認跟 Cloudflare 的 APP_KEY 一樣':'✗ 連不上收件匣，請檢查網址',false);return false}}
+$('#ibSave').onclick=inboxTest;
 $('#ibOff').onclick=async()=>{if(!await confirmBox('這台裝置不再收收件匣的紀錄？\n（收件匣裡的東西不會被刪掉）',{ok:'停用'}))return;Inbox.setCfg(null);Inbox.items=[];inboxShow=true;paintInboxCfg();paintInboxBar()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Inbox.check()});
 addEventListener('online',()=>Inbox.check(true));
