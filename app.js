@@ -198,7 +198,7 @@ refresh();
   else if(rd&&rd.error&&quiet){toast('沒辦法自動重新連結，請按上面的「點我同步」',4500)}
   else if(rd&&rd.error){toast(rd.error==='access_denied'?'已取消 Google 登入':'Google 登入沒有成功，請再試一次',4000)}
   else if(Sync.linked())Sync.run();
-  paintSync();
+  paintSync();Inbox.check(true);
   try{const seen=localStorage.getItem('mpgj.seenVersion');localStorage.setItem('mpgj.seenVersion',APP_VERSION);
     if(seen&&seen!==APP_VERSION){const news=CHANGELOG.slice(0,Math.max(1,CHANGELOG.findIndex(c=>c.v===seen)));
       setTimeout(()=>infoBox(`已更新到版本 ${APP_VERSION}\n\n`+news.slice(0,2).map(c=>c.items.map(i=>'• '+i).join('\n')).join('\n')+(news.length>2?'\n\n更早的更新可以在「設定 → 更新紀錄」查看。':''),{ok:'知道了'}),500)}}catch(_){}
