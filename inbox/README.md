@@ -11,6 +11,7 @@
      - `APP_KEY`、`WRITE_KEY`（類型選 **Secret**）
      - `ALLOW_ORIGIN`（類型選 Text）填 `https://chrisya311.github.io`
 5. **App 填網址**：把 Worker 的網址（`https://…workers.dev`）和 `APP_KEY` 填進 App 的收件匣設定，按「儲存並測試」。每台要收的裝置都填一次。
+   - `WRITE_KEY` 也可以改放 `WRITE_KEY_HASH`（`WRITE_KEY` 的 SHA-256，十六進位），Cloudflare 上就只有指紋、沒有鑰匙本身
 6. **給 Claude 鑰匙**：Claude 會跳出安全的表單，把 `WRITE_KEY` 填進去。**不要把鑰匙貼在對話裡，也不要放進這個公開的專案。**
 
 ## 放一筆的格式

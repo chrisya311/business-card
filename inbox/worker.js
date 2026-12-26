@@ -1,7 +1,7 @@
 /* 名片管家收件匣（Cloudflare Worker）
    Claude 把整理好的紀錄放進來，你的 App 打開時收走，收完就刪。
    兩把鑰匙分開：WRITE_KEY 只能「放」和問有幾筆；APP_KEY 才能「讀」和「刪」。
-   需要的設定：KV 綁定 INBOX；密鑰 WRITE_KEY、APP_KEY；變數 ALLOW_ORIGIN（App 的網址，例 https://xxx.github.io）
+   需要的設定：KV 綁定 INBOX；密鑰 APP_KEY，加上 WRITE_KEY 或 WRITE_KEY_HASH（WRITE_KEY 的 SHA-256，十六進位）擇一；變數 ALLOW_ORIGIN（App 的網址，例 https://xxx.github.io）
    鑰匙不寫在這個檔案裡。 */
 const TTL = 60 * 60 * 24 * 30;      // 30 天沒收就自動清掉
 const MAX_BYTES = 20000;            // 一筆最多 20KB
@@ -16,6 +16,10 @@ async function sameKey(given, real) {
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
+
+const toHex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+/* 只存指紋的鑰匙：先算出對方鑰匙的指紋再比 */
+const sameHash = async (given, hash) => !!given && !!hash && sameKey(toHex(await digest(given)), hash);
 
 export default {
   async fetch(req, env) {
@@ -33,7 +37,7 @@ export default {
     const path = new URL(req.url).pathname;
     const key = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const isApp = await sameKey(key, env.APP_KEY);
-    const isWriter = !isApp && await sameKey(key, env.WRITE_KEY);
+    const isWriter = !isApp && (await sameKey(key, env.WRITE_KEY) || await sameHash(key, env.WRITE_KEY_HASH));
     if (!isApp && !isWriter) return json({ error: 'unauthorized' }, 401);
 
     if (path === '/items' && req.method === 'POST') {
