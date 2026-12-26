@@ -164,8 +164,9 @@ async function copyText(text,label,btn){
 function setNotice(html,err){const n=$('#notice');if(!html){n.hidden=true;return}n.hidden=false;n.className='notice'+(err?' err':'');n.innerHTML=html}
 function setSync(t,st){const b=$('#syncBadge');b.querySelector('.stx').textContent=noEmoji(t);b.querySelector('.dot').className='dot '+(st||'')}
 
-const APP_VERSION='2026.12.17-2';
+const APP_VERSION='2026.12.26-1';
 const CHANGELOG=[
+  {v:'2026.12.26-1',items:['新增選用的私人收件匣，預設關閉；沒有設定的人，畫面和用法都不變']},
   {v:'2026.12.17-2',items:['保險的車可以標成「待開發」（保險在別家）：不會再顯示過期或快到期的提醒；到期日過了會自動算明年，每年到期前 30 天提醒你去開發','首頁「保險」篩選多一個「待開發」名單，照到期日排序；拿到保單後按「改成已承保」就會恢復到期提醒']},
   {v:'2026.12.17-1',items:['拜訪／聯絡紀錄可以用複製貼上加照片：電腦按 Ctrl+V（Mac 按 ⌘+V）；iPhone 在「內容」欄長按 →「貼上」，或按照片區的「貼上照片」']},
   {v:'2026.12.11-1',items:['拜訪／聯絡紀錄：點紀錄內容不會再直接進入編輯，可以放心選取、複製文字；要修改請按右上角的鉛筆按鈕']},

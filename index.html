@@ -33,6 +33,7 @@
   <aside class="side">
     <h2 class="lgt">名片</h2>
     <div class="notice" id="notice" hidden></div>
+    <button type="button" class="ibar" id="inboxBar" hidden></button>
     <div class="banner">
       <button class="od glass" data-f="overdue"><b id="nOd">0</b>逾期跟進</button>
       <button class="wk glass" data-f="week"><b id="nWk">0</b>7 天內</button>
@@ -107,6 +108,12 @@
       <div class="sec" style="margin-top:18px">手機和電腦同步（Google 雲端硬碟）</div>
       <div id="syncBox" style="font-size:14px;line-height:1.8;margin-top:10px"></div>
       <div class="note">資料會存在<b>你自己的 Google 雲端硬碟</b>裡一個 App 專用的隱藏資料夾。這個 App 只能存取那個資料夾，看不到你雲端硬碟裡的其他檔案；其他人（包括 App 的作者）也看不到你的資料。<br>在每台裝置都用<b>同一個 Google 帳號</b>連結，資料就會自動同步。</div>
+      </div>
+      <div id="inboxSec" hidden>
+      <div class="sec" style="margin-top:18px">收件匣（跟 Claude 講，自動收進來）</div>
+      <label class="f" style="margin-top:10px"><span>收件匣網址</span><input type="text" inputmode="url" id="ibUrl" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+      <label class="f" style="margin-top:10px"><span>鑰匙（跟 Cloudflare 的 APP_KEY 一樣）</span><input type="password" id="ibKey" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="ibSave">儲存並測試</button><button type="button" class="btn" id="ibGen">產生新鑰匙並複製</button><button type="button" class="btn danger" id="ibOff" hidden>停用</button><span id="ibRes" style="font-size:13.5px"></span></div>
       </div>
       <div class="sec" style="margin-top:18px">資料與備份</div>
       <div style="font-size:14px;line-height:1.8;margin-top:10px">資料全部存在這台裝置。<br>上次完整備份：<b id="sLastBackup">從未備份</b><br><span id="sStorage" style="color:var(--sub);font-size:13px"></span></div>
@@ -321,6 +328,13 @@
   </div>
 </div>
 
+<div class="modal" id="mInbox">
+  <div class="mbox" style="max-width:640px">
+    <div class="mhead"><h2>新紀錄</h2><button class="btn" data-close aria-label="關閉"><i data-ic="x"></i></button></div>
+    <div class="mbody" id="inboxBody"></div>
+  </div>
+</div>
+
 <!-- import modal -->
 <div class="modal" id="mImport">
   <div class="mbox" style="max-width:560px">
@@ -360,6 +374,7 @@
 <script src="drive-sync.js"></script>
 <script src="calendar.js"></script>
 <script src="report.js"></script>
+<script src="inbox.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
