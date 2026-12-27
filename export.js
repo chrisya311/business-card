@@ -17,7 +17,7 @@ function expand(list){const out=[],seen=new Set();const add=x=>{if(!seen.has(x.i
   for(const r of list){add(r);if(isCo(r))peopleOf(r).forEach(add)}return out}
 const lastOf=items=>[...items].sort(byDate)[0];
 const whoText=(v,co)=>co?[...v.who.map((id,i)=>{const p=contacts.find(x=>x.id===id);return (p?p.name:v.whoN[i]||'')+(p&&p.companyId!==co.id?'（已離職）':'')}).filter(Boolean),...(v.other?[v.other]:[])].join('、'):'';
-const XCOLS=['姓名','英文名','公司','統一編號','職稱','部門','手機','公司電話','傳真','Email','地址','其他地址','地區','網站','類別','狀態','加工類型','刀具品牌','認識情境','下次跟進','備註','生日','車牌與保險到期','最近拜訪日','最近拜訪內容','拜訪次數','建立日期','ID'];
+const XCOLS=['姓名','英文名','公司','客戶代碼','統一編號','職稱','部門','手機','公司電話','傳真','Email','地址','其他地址','地區','網站','類別','狀態','加工類型','刀具品牌','認識情境','下次跟進','備註','生日','車牌與保險到期','最近拜訪日','最近拜訪內容','拜訪次數','建立日期','ID'];
 const toDate=s=>s?new Date(s.slice(0,10)+'T00:00:00'):'';
 function exportXLSX(list){
   if(!window.XLSX){toast('Excel 元件載入失敗，改用 Outlook CSV 或重新整理頁面',4000);return}
@@ -25,13 +25,13 @@ function exportXLSX(list){
   const book=(rows,head,widths,name,wb)=>{const ws=XLSX.utils.aoa_to_sheet([head,...rows],{cellDates:true,dateNF:'yyyy/mm/dd'});
     ws['!cols']=widths.map(w=>({wch:w}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:head.length-1}})};XLSX.utils.book_append_sheet(wb,ws,name)};
   const wb=XLSX.utils.book_new();
-  const CH=['公司','統一編號','公司電話','傳真','地址','其他地址','地區','網站','類別','狀態','加工類型','刀具品牌','下次跟進','備註','聯絡人','拜訪次數','最近拜訪日','最近拜訪內容','建立日期','ID'];
-  book(cos.map(c=>{const lv=lastVisit(c);return[c.company,c.taxId,c.phone,c.fax,c.address,addrText(c),c.region,c.website,c.category,c.status,c.processes.join('、'),c.brands,toDate(c.nextFollow),c.notes,
+  const CH=['公司','客戶代碼','統一編號','公司電話','傳真','地址','其他地址','地區','網站','類別','狀態','加工類型','刀具品牌','下次跟進','備註','聯絡人','拜訪次數','最近拜訪日','最近拜訪內容','建立日期','ID'];
+  book(cos.map(c=>{const lv=lastVisit(c);return[c.company,c.custNo,c.taxId,c.phone,c.fax,c.address,addrText(c),c.region,c.website,c.category,c.status,c.processes.join('、'),c.brands,toDate(c.nextFollow),c.notes,
     sortPeople(c).map(p=>p.name+(p.title?'（'+p.title+'）':'')).join('、'),c.visits.length,lv?toDate(lv.date):'',lv?`[${lv.type}] ${lv.content}${lv.next?'（下一步：'+lv.next+'）':''}`:'',toDate(c.created),c.id]}),
-    CH,[22,11,16,14,32,40,9,20,10,9,16,18,12,36,30,8,12,40,12,14],'公司',wb);
+    CH,[22,12,11,16,14,32,40,9,20,10,9,16,18,12,36,30,8,12,40,12,14],'公司',wb);
   book(ppl.map(c=>{const co=coOf(c)||{};const g=k=>c[k]||co[k]||'';const its=personVisits(c);const lv=(lastOf(its)||{}).v;
-    return[c.name,c.nameEn,c.company,g('taxId'),c.title,c.dept,c.mobile,c.phone,g('fax'),c.email,g('address'),addrText(c),g('region'),g('website'),co.category||c.category,co.id?co.status:c.status,((co.id?co:c).processes||[]).join('、'),co.id?co.brands:c.brands,c.metAt,toDate(co.id?co.nextFollow:c.nextFollow),c.notes,bdText0(bdParts(c.birthday)),carsText(c.cars),lv?toDate(lv.date):'',lv?`[${lv.type}] ${lv.content}${lv.next?'（下一步：'+lv.next+'）':''}`:'',its.length,toDate(c.created),c.id]}),
-    XCOLS,[10,14,22,11,12,10,15,20,14,26,32,40,9,20,10,9,16,18,20,12,36,11,28,12,40,8,12,14],'聯絡人',wb);
+    return[c.name,c.nameEn,c.company,co.custNo||'',g('taxId'),c.title,c.dept,c.mobile,c.phone,g('fax'),c.email,g('address'),addrText(c),g('region'),g('website'),co.category||c.category,co.id?co.status:c.status,((co.id?co:c).processes||[]).join('、'),co.id?co.brands:c.brands,c.metAt,toDate(co.id?co.nextFollow:c.nextFollow),c.notes,bdText0(bdParts(c.birthday)),carsText(c.cars),lv?toDate(lv.date):'',lv?`[${lv.type}] ${lv.content}${lv.next?'（下一步：'+lv.next+'）':''}`:'',its.length,toDate(c.created),c.id]}),
+    XCOLS,[10,14,22,12,11,12,10,15,20,14,26,32,40,9,20,10,9,16,18,20,12,36,11,28,12,40,8,12,14],'聯絡人',wb);
   const vr=[];
   for(const r of list){if(!r.visits.length)continue;const co=isCo(r)?r:null;
     r.visits.forEach(v=>{const t=v.trial;const runs=t&&t.runs&&t.runs.length?t.runs:[null];const w=co?whoText(v,co):r.name;
@@ -88,7 +88,7 @@ async function mergeIn(list,progress){
     for(const v of inc.visits)for(const ph of v.photos||[]){if(ph.d){try{await VP.put(ph.id,ph.d,(ex||inc).id);ph.h=ph.h||hashStr(ph.d)}catch(_){}delete ph.d}}
     let m;
     if(!ex){m=inc;add++}else{m={...ex,visits:[...ex.visits]};
-      for(const k of [...FIELDS,'category','status'])if(inc[k])m[k]=inc[k];
+      for(const k of [...FIELDS,'custNo','category','status'])if(inc[k])m[k]=inc[k];
       if(inc.processes.length)m.processes=inc.processes;
       if(inc.birthday)m.birthday=inc.birthday;if(inc.cars.length)m.cars=inc.cars;
       if(inc.addresses.length){const have=new Set(m.addresses.map(a=>a.address));m.addresses=[...m.addresses,...inc.addresses.filter(a=>!have.has(a.address))]}

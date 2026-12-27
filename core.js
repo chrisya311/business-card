@@ -34,7 +34,7 @@ function trialLines(t){if(!t)return [];const L=[];
 const resultCls=r=>r?optCls('result',r):'';
 const COMPOUND=['張簡','范姜','張廖','歐陽','司馬','諸葛','上官','東方','皇甫','慕容','令狐','周黃','江謝','陳黃','簡李','司徒','夏侯','尉遲','公孫'];
 const ROLES=['決策者','採購','技術／工程','現場','其他'];
-const CO_FIELDS=['company','taxId','phone','fax','address','region','website','brands','nextFollow','followTime','notes'];
+const CO_FIELDS=['company','custNo','taxId','phone','fax','address','region','website','brands','nextFollow','followTime','notes'];
 const FIELDS=['name','nameEn','company','taxId','title','dept','mobile','phone','fax','email','address','region','website','brands','metAt','nextFollow','followTime','notes'];
 
 /* ---------- utils ---------- */
@@ -164,8 +164,9 @@ async function copyText(text,label,btn){
 function setNotice(html,err){const n=$('#notice');if(!html){n.hidden=true;return}n.hidden=false;n.className='notice'+(err?' err':'');n.innerHTML=html}
 function setSync(t,st){const b=$('#syncBadge');b.querySelector('.stx').textContent=noEmoji(t);b.querySelector('.dot').className='dot '+(st||'')}
 
-const APP_VERSION='2026.12.26-2';
+const APP_VERSION='2026.12.27-1';
 const CHANGELOG=[
+  {v:'2026.12.27-1',items:['公司可以填「客戶代碼」（公司系統產生的編號）：在「編輯公司」裡輸入，會顯示在公司名稱下面，可以一鍵複製；首頁搜尋代碼也找得到公司，匯出 Excel 也有這一欄']},
   {v:'2026.12.26-2',items:['收件匣設定：連線結果改成明顯的色塊，按「儲存設定」也會一起測試']},
   {v:'2026.12.26-1',items:['新增選用的私人收件匣，預設關閉；沒有設定的人，畫面和用法都不變']},
   {v:'2026.12.17-2',items:['保險的車可以標成「待開發」（保險在別家）：不會再顯示過期或快到期的提醒；到期日過了會自動算明年，每年到期前 30 天提醒你去開發','首頁「保險」篩選多一個「待開發」名單，照到期日排序；拿到保單後按「改成已承保」就會恢復到期提醒']},
@@ -262,7 +263,7 @@ function parseAddrText(t){return String(t||'').split(/\n|；/).map(l=>l.trim()).
 const addrText=c=>c.addresses.map(a=>(a.label?a.label+'：':'')+a.address).join('\n');
 const mapLink=a=>`<a class="btn sm" style="margin-left:6px;vertical-align:middle" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}">${ic('map')}地圖</a>`;
 function normalize(c){
-  const o={id:c.id||uid(),name:'',nameEn:'',company:'',taxId:'',title:'',dept:'',mobile:'',phone:'',fax:'',email:'',address:'',region:'',website:'',
+  const o={id:c.id||uid(),name:'',nameEn:'',company:'',custNo:'',taxId:'',title:'',dept:'',mobile:'',phone:'',fax:'',email:'',address:'',region:'',website:'',
     kind:'',companyId:'',role:'',aka:[],logo:'',logoTone:'',logoOff:false,logoTry:'',category:'',status:'',statusLog:[],addresses:[],processes:[],photoHash:{},deletedVisits:[],deletedPhotos:[],brands:'',metAt:'',notes:'',nextFollow:'',followTime:'',birthday:'',cars:[],cropV:0,ins:false,thumb:'',hasFront:false,hasBack:false,visits:[],created:'',updated:''};
   for(const k in o){if(c[k]!=null)o[k]=c[k]}
   if(typeof o.processes==='string')o.processes=o.processes.split(/[;；、,，]/).map(s=>s.trim()).filter(Boolean);
