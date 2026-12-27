@@ -234,6 +234,7 @@ async function openEdit(c,opt={}){
   $('#eAddrs').innerHTML='';(editing.addresses||[]).forEach(a=>addAddrRow(a));
   fillBirthday(editing.birthday);$('#eCars').innerHTML='';(editing.cars||[]).forEach(x=>addCarRow(x));
   if(EM==='co')f.querySelector('[name=company]').value=editing.company||'';
+  f.querySelector('[name=custNo]').value=editing.custNo||'';
   f.querySelector('[name=aka]').value=(editing.aka||[]).join('、');
   paintChecks();paintEditMode();
   const unc=new Set(opt.uncertain||[]);
@@ -261,6 +262,8 @@ async function saveCoEdit(){const f=$('#eForm');
   editing.processes=$$('#eProc input:checked').map(i=>i.value);
   editing.addresses=$$('#eAddrs .addr-row').map(r=>({label:r.querySelector('[data-al]').value.trim(),address:r.querySelector('[data-aa]').value.trim()})).filter(a=>a.address);
   if(!editing.region)editing.region=findRegion(editing.address)||'';
+  const dupNo=findCust(editing.custNo,editing.id);
+  if(dupNo&&!await confirmBox(`客戶代碼「${editing.custNo}」已經用在「${dupNo.company}」，可能打錯了。\n\n還是要儲存嗎？`,{ok:'仍要儲存',cancel:'回去修改'}))return;
   const dupCo=contacts.find(x=>isCo(x)&&x.id!==editing.id&&(normCo(x.company)===normCo(editing.company)||(validTaxId(editing.taxId)&&x.taxId===editing.taxId)));
   if(dupCo&&!await confirmBox(`已經有「${dupCo.company}」了，可能是同一家公司。\n\n還是要另外存一家嗎？（要合併的話，到其中一家的「編輯公司」最下面選「合併到另一家」）`,{ok:'仍要儲存'}))return;
   const btn=$('#eSave');btn.disabled=true;btn.textContent='儲存中…';

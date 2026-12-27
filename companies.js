@@ -11,6 +11,9 @@ const isRow=c=>isCo(c)||!coOf(c);
 const rowTitle=c=>isCo(c)?c.company:c.name;
 function normCo(s){return String(s||'').toLowerCase().replace(/[（(]股[)）]/g,'').replace(/[\s　()（）．.,，、\-]/g,'').replace(/股份有限公司|有限公司|企業社|工業社|實業社|股份|公司$/g,'').replace(PLANT_RE,'')}
 const PLANT_RE=/((台北|臺北|新北|桃園|新竹|苗栗|台中|臺中|彰化|南投|雲林|嘉義|台南|臺南|高雄|屏東|宜蘭|花蓮|台東|臺東|基隆|林口|觀音|中壢|楊梅|大園|湖口|竹北|大雅|太平|大里|鹿港|和美|斗六|永康|仁武|岡山|路竹|樹林|五股|土城|三重|新莊|泰山|龜山|平鎮|大甲|清水|潭子|豐原|神岡|烏日|霧峰|南科|中科|竹科)(總?廠|廠區|分公司|營業所|辦事處)|第?[一二三四五六七八九十\d]+廠|廠區|分公司|營業所|辦事處)$/;
+/* 客戶代碼：比對時不分大小寫，也不管中間的橫線和空白 */
+const custKey=s=>half(String(s||'')).toUpperCase().replace(/[-\s]/g,'');
+function findCust(no,exceptId){const k=custKey(no);return k?contacts.find(x=>isCo(x)&&x.id!==exceptId&&custKey(x.custNo)===k)||null:null}
 function findCo(name,taxId){const t=(taxId||'').replace(/\D/g,'');
   if(validTaxId(t)){const byT=contacts.find(x=>isCo(x)&&x.taxId===t);if(byT)return byT}
   const n=normCo(name);return n?contacts.find(x=>isCo(x)&&coNames(x).some(m=>normCo(m)===n)&&!(validTaxId(t)&&validTaxId(x.taxId)&&x.taxId!==t))||null:null}
@@ -32,6 +35,8 @@ async function mergeCo(from,to){
   const t={...to,visits:[...to.visits],addresses:[...to.addresses],processes:[...to.processes],aka:[...(to.aka||[])]};
   for(const k of ['taxId','phone','fax','address','website','region','brands','status','category','notes'])if(!t[k]&&from[k])t[k]=from[k];
   if(from.notes&&to.notes&&from.notes!==to.notes)t.notes=to.notes+'\n'+from.notes;
+  // 兩家都有客戶代碼：留合併後那家的，另一個記在備註，不會不見
+  if(!t.custNo)t.custNo=from.custNo||'';else if(from.custNo&&custKey(from.custNo)!==custKey(t.custNo))t.notes=[t.notes,`${from.company} 原本的客戶代碼：${from.custNo}`].filter(Boolean).join('\n');
   const have=new Set([t.address,...t.addresses.map(a=>a.address)]);
   for(const a of [{label:from.company,address:from.address},...from.addresses])if(a.address&&!have.has(a.address)){t.addresses.push({label:a.label||'',address:a.address});have.add(a.address)}
   t.processes=[...new Set([...t.processes,...from.processes])];
@@ -151,7 +156,7 @@ const insFollowP=c=>!isCo(c)&&!isRow(c)&&hasIns(c)&&!!c.nextFollow;
 function listBase(){if(S.cat===INS_CAT)return contacts.filter(c=>!isCo(c)&&hasIns(c));
   return contacts.filter(c=>isRow(c)||(S.follow!=='all'&&insFollowP(c)))}
 const S={q:'',cat:'',region:'',proc:'',sort:'updated',sortPrev:null,follow:'all',sel:null,ins:''};
-const haystack1=c=>[c.name,c.nameEn,c.company,...(c.aka||[]),c.taxId,addrText(c),c.title,c.dept,c.mobile,c.phone,c.email,c.address,c.region,c.website,c.category,c.status,c.processes.join(' '),c.brands,c.metAt,c.notes,...(c.cars||[]).map(x=>x.plate+' '+x.plate.replace(/-/g,'')),...c.visits.map(v=>v.content+' '+v.next+' '+v.other+' '+v.whoN.join(' '))].join(' ').toLowerCase();
+const haystack1=c=>[c.name,c.nameEn,c.company,...(c.aka||[]),c.custNo,custKey(c.custNo),c.taxId,addrText(c),c.title,c.dept,c.mobile,c.phone,c.email,c.address,c.region,c.website,c.category,c.status,c.processes.join(' '),c.brands,c.metAt,c.notes,...(c.cars||[]).map(x=>x.plate+' '+x.plate.replace(/-/g,'')),...c.visits.map(v=>v.content+' '+v.next+' '+v.other+' '+v.whoN.join(' '))].join(' ').toLowerCase();
 const haystack=c=>isCo(c)?[haystack1(c),...peopleOf(c).map(haystack1)].join(' '):haystack1(c);
 function filtered(){
   const q=S.q.trim().toLowerCase(),qd=q.replace(/[-\s]/g,'');
@@ -298,7 +303,7 @@ function renderCompany(co){
   <div class="dcard glass">
     <div class="dhead cohead">${logoHTML(co,'dlogo')}
       <div class="who"><h2>${esc(co.company)}${cpBtn(co.company,'公司名稱')}</h2>
-        ${co.aka.length?`<div class="co" style="font-size:13px">也叫：${co.aka.map(esc).join('、')}</div>`:''}<div class="co">${[co.region,ppl.length?ppl.length+' 位聯絡人':''].filter(Boolean).map(esc).join(' · ')}</div>${tagsHTML(co)}</div>
+        ${co.custNo?`<div class="co">客戶代碼 <b style="color:var(--ink)">${esc(co.custNo)}</b>${cpBtn(co.custNo,'客戶代碼')}</div>`:''}${co.aka.length?`<div class="co" style="font-size:13px">也叫：${co.aka.map(esc).join('、')}</div>`:''}<div class="co">${[co.region,ppl.length?ppl.length+' 位聯絡人':''].filter(Boolean).map(esc).join(' · ')}</div>${tagsHTML(co)}</div>
     </div>
     ${followBox(co)}
   </div>

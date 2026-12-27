@@ -21,6 +21,7 @@
 ```json
 {
   "company": "公司名稱",
+  "custNo": "客戶代碼（沒有就不要放）",
   "person": { "name": "姓名", "title": "職稱", "mobile": "", "phone": "", "email": "", "address": "" },
   "visit": { "date": "2026-12-26", "type": "拜訪", "content": "討論內容", "next": "下一步" },
   "follow": "2027-01-05",

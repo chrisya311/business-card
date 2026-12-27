@@ -24,7 +24,7 @@ const isDay=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(new Date(s+'T00:00:00')
 /* 收到的東西只留認得的欄位，全部轉成文字 */
 function inboxClean(x){const t=v=>half(typeof v==='string'||typeof v==='number'?String(v).trim():'');const p=x.person&&typeof x.person==='object'?x.person:{},v=x.visit&&typeof x.visit==='object'?x.visit:{};
   const person={name:t(p.name)};for(const k of INBOX_PF)person[k]=t(p[k]);
-  return{id:String(x.id),at:t(x.at),company:t(x.company),person,
+  return{id:String(x.id),at:t(x.at),company:t(x.company),custNo:t(x.custNo),person,
     visit:{date:isDay(v.date)?v.date:'',type:t(v.type),content:t(v.content),next:t(v.next)},
     follow:isDay(x.follow)?x.follow:'',followTime:/^\d{2}:\d{2}$/.test(x.followTime||'')?x.followTime:''}}
 function paintInboxBar(){const b=$('#inboxBar'),n=Inbox.items.length;b.hidden=!n;if(n)b.innerHTML=`${ic('mail')}<span>有 <b>${n}</b> 筆新紀錄，點這裡確認</span>${ic('chev')}`}
@@ -32,9 +32,9 @@ function paintInboxBar(){const b=$('#inboxBar'),n=Inbox.items.length;b.hidden=!n
 /* 這筆要放到哪裡：同名同公司的人 → 公司 → 很像的公司 → 新增 */
 function inboxMatch(x){const nm=x.person.name,sameCo=p=>!x.company||normCo(p.company)===normCo(x.company);
   const same=nm?contacts.filter(p=>!isCo(p)&&p.name===nm&&sameCo(p)):[];
-  const exact=x.company?findCo(x.company,x.person.taxId):null;
+  const exact=(x.company?findCo(x.company,x.person.taxId):null)||findCust(x.custNo);
   // 沒講公司、又有好幾個同名的人：不要亂猜
-  if(!x.company&&same.length>1)return{many:same.length};
+  if(!x.company&&!exact&&same.length>1)return{many:same.length};
   const p=(exact&&same.find(q=>q.companyId===exact.id))||same[0]||null;
   if(p&&insOnly(p))return{p,co:null,ins:true};
   const co=exact||(p?coOf(p):null);
@@ -49,7 +49,7 @@ function inboxHint(x){const m=inboxMatch(x);
   return out.join('・')}
 function paintInbox(){const box=$('#inboxBody');
   box.innerHTML=Inbox.items.map(x=>{const f=(k,l,v,a='type="text"')=>`<label class="f"><span>${l}</span><input data-ik="${k}" value="${esc(v)}" ${a}></label>`;
-    const extra=INBOX_PF.map(k=>x.person[k]).filter(Boolean);
+    const extra=[x.custNo&&'客戶代碼 '+x.custNo,...INBOX_PF.map(k=>x.person[k])].filter(Boolean);
     return `<div class="ibx dgrp glass" data-ib="${esc(x.id)}"><div class="ibg">${f('company','公司',x.company)}${f('name','聯絡人',x.person.name)}
       ${f('date','日期',x.visit.date||today(),'type="date"')}<label class="f"><span>方式</span><select data-ik="type">${optWith('vtype',[x.visit.type||'拜訪']).map(t=>`<option${t===(x.visit.type||'拜訪')?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
       <label class="f"><span>內容</span><textarea data-ik="content" rows="4">${esc(x.visit.content)}</textarea></label>
@@ -81,7 +81,8 @@ async function inboxSave(x){
   const owner=co||p,nc={...owner,visits:[...(owner.visits||[])]};
   if((v.content||v.next)&&!nc.visits.some(y=>y.id===v.id))nc.visits.push(v);
   if(isDay(x.follow)){nc.nextFollow=x.follow;nc.followTime=x.followTime||''}
-  if(co){for(const k of ['phone','fax','address','website','taxId'])if(x.person[k]&&!nc[k])nc[k]=x.person[k]}
+  if(co){for(const k of ['phone','fax','address','website','taxId'])if(x.person[k]&&!nc[k])nc[k]=x.person[k];
+    if(x.custNo&&!nc.custNo&&!findCust(x.custNo,nc.id))nc.custNo=x.custNo}
   await save(co?normalize(nc):nc);
   if(co&&p&&p._new){delete p._new;await save(p)}
   return nc.id}
