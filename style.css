@@ -651,3 +651,18 @@ label.f .tchips button.on{background:var(--pri);border-color:var(--pri);color:va
 .ibres:empty{display:none}
 .ibres.ok{background:var(--grn-soft);color:var(--grn)}
 .ibres.no{background:var(--red-soft);color:var(--red)}
+/* 折數 */
+.rate b{font-variant-numeric:tabular-nums}
+.rbase{display:flex;align-items:baseline;gap:10px;padding:14px 16px}
+.rbase .rl{color:var(--sub);font-size:14px}
+.rbase b{font-size:28px;line-height:1.1;color:var(--pri)}
+.rate .rd{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rbase .rd{margin-left:auto}
+.ritem,.rlog{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-top:1px solid var(--sep)}
+.rate .rn{flex:1;min-width:0;word-break:break-word}
+.ritem b{font-size:18px}
+.rnext{padding:8px 16px;border-top:1px solid var(--sep);font-size:13.5px;color:var(--org)}
+.rate summary{padding:12px 16px;border-top:1px solid var(--sep);font-size:13.5px;color:var(--sub);cursor:pointer}
+.rlog{font-size:14px}
+.ibrate{font-size:15px}
+.ibrate b{color:var(--pri)}

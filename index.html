@@ -164,6 +164,21 @@
 </div>
 
 <!-- changelog modal -->
+<div class="modal" id="mRate">
+  <div class="mbox" style="max-width:480px">
+    <div class="mhead"><h2>改倍數</h2><button class="btn" data-close aria-label="關閉"><i data-ic="x"></i></button></div>
+    <div class="mbody" style="display:flex;flex-direction:column;gap:12px">
+      <div id="rCo" style="font-weight:600"></div>
+      <label class="f"><span>新的倍數</span><input type="text" id="rVal" inputmode="decimal" autocomplete="off" placeholder="例：1.18" enterkeyhint="done"></label>
+      <label class="f"><span>特定產品才用（空白 = 全部都用的基本倍數）</span><input type="text" id="rItem" list="dlRate" autocomplete="off" placeholder="例：鑽頭、或某個型號"></label>
+      <datalist id="dlRate"></datalist>
+      <label class="f"><span>從哪天開始</span><input type="date" id="rDate"></label>
+      <div class="note" id="rHint" style="margin-top:0"></div>
+    </div>
+    <div class="mfoot"><button type="button" class="btn danger" id="rEnd" style="margin-right:auto" hidden>取消特別倍數</button><button class="btn" data-close>取消</button><button type="button" class="btn pri" id="rSave">儲存</button></div>
+  </div>
+</div>
+
 <div class="modal" id="mLog">
   <div class="mbox" style="max-width:560px">
     <div class="mhead"><h2>更新紀錄</h2><button class="btn" data-close aria-label="關閉"><i data-ic="x"></i></button></div>
@@ -376,6 +391,7 @@
 <script src="drive-sync.js"></script>
 <script src="calendar.js"></script>
 <script src="report.js"></script>
+<script src="rates.js"></script>
 <script src="inbox.js"></script>
 <script src="app.js"></script>
 </body>

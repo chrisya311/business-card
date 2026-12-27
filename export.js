@@ -25,10 +25,10 @@ function exportXLSX(list){
   const book=(rows,head,widths,name,wb)=>{const ws=XLSX.utils.aoa_to_sheet([head,...rows],{cellDates:true,dateNF:'yyyy/mm/dd'});
     ws['!cols']=widths.map(w=>({wch:w}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:head.length-1}})};XLSX.utils.book_append_sheet(wb,ws,name)};
   const wb=XLSX.utils.book_new();
-  const CH=['公司','客戶代碼','統一編號','公司電話','傳真','地址','其他地址','地區','網站','類別','狀態','加工類型','刀具品牌','下次跟進','備註','聯絡人','拜訪次數','最近拜訪日','最近拜訪內容','建立日期','ID'];
-  book(cos.map(c=>{const lv=lastVisit(c);return[c.company,c.custNo,c.taxId,c.phone,c.fax,c.address,addrText(c),c.region,c.website,c.category,c.status,c.processes.join('、'),c.brands,toDate(c.nextFollow),c.notes,
+  const CH=['公司','客戶代碼','統一編號','公司電話','傳真','地址','其他地址','地區','網站','類別','狀態','加工類型','刀具品牌','基本倍數','特別倍數','下次跟進','備註','聯絡人','拜訪次數','最近拜訪日','最近拜訪內容','建立日期','ID'];
+  book(cos.map(c=>{const lv=lastVisit(c);return[c.company,c.custNo,c.taxId,c.phone,c.fax,c.address,addrText(c),c.region,c.website,c.category,c.status,c.processes.join('、'),c.brands,(rateNow(c).base||{}).v||'',rateItemsText(c),toDate(c.nextFollow),c.notes,
     sortPeople(c).map(p=>p.name+(p.title?'（'+p.title+'）':'')).join('、'),c.visits.length,lv?toDate(lv.date):'',lv?`[${lv.type}] ${lv.content}${lv.next?'（下一步：'+lv.next+'）':''}`:'',toDate(c.created),c.id]}),
-    CH,[22,12,11,16,14,32,40,9,20,10,9,16,18,12,36,30,8,12,40,12,14],'公司',wb);
+    CH,[22,12,11,16,14,32,40,9,20,10,9,16,18,9,24,12,36,30,8,12,40,12,14],'公司',wb);
   book(ppl.map(c=>{const co=coOf(c)||{};const g=k=>c[k]||co[k]||'';const its=personVisits(c);const lv=(lastOf(its)||{}).v;
     return[c.name,c.nameEn,c.company,co.custNo||'',g('taxId'),c.title,c.dept,c.mobile,c.phone,g('fax'),c.email,g('address'),addrText(c),g('region'),g('website'),co.category||c.category,co.id?co.status:c.status,((co.id?co:c).processes||[]).join('、'),co.id?co.brands:c.brands,c.metAt,toDate(co.id?co.nextFollow:c.nextFollow),c.notes,bdText0(bdParts(c.birthday)),carsText(c.cars),lv?toDate(lv.date):'',lv?`[${lv.type}] ${lv.content}${lv.next?'（下一步：'+lv.next+'）':''}`:'',its.length,toDate(c.created),c.id]}),
     XCOLS,[10,14,22,12,11,12,10,15,20,14,26,32,40,9,20,10,9,16,18,20,12,36,11,28,12,40,8,12,14],'聯絡人',wb);
@@ -39,6 +39,8 @@ function exportXLSX(list){
   vr.sort((a,b)=>(b[0]||0)-(a[0]||0));
   book(vr,['日期','公司','窗口','方式','內容','下一步','工件材質','加工方式','客戶訴求','組別','建議條件','試用刀具','對照刀具','Vc','f','ap','S 轉速','F 進給','冷卻','壽命','對照壽命','結果','組備註','觀察','照片數','所屬ID'],
     [12,22,16,9,50,24,12,10,24,6,8,20,18,7,7,7,8,9,8,12,12,8,20,24,8,14],'拜訪紀錄',wb);
+  const rr=cos.flatMap(c=>rateSorted(c).map(r=>[c.company,c.custNo,r.item||'基本',r.v||'取消',toDate(r.d)]));
+  if(rr.length)book(rr,['公司','客戶代碼','項目','倍數','開始日期'],[22,12,20,8,12],'折數紀錄',wb);
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
   return saveFile(`客戶名片_${stamp()}.xlsx`,new Blob([buf]));
 }
@@ -89,6 +91,7 @@ async function mergeIn(list,progress){
     let m;
     if(!ex){m=inc;add++}else{m={...ex,visits:[...ex.visits]};
       for(const k of [...FIELDS,'custNo','category','status'])if(inc[k])m[k]=inc[k];
+      if(inc.rates.length){const have=new Set((m.rates||[]).map(r=>r.id));m.rates=[...(m.rates||[]),...inc.rates.filter(r=>!have.has(r.id))]}
       if(inc.processes.length)m.processes=inc.processes;
       if(inc.birthday)m.birthday=inc.birthday;if(inc.cars.length)m.cars=inc.cars;
       if(inc.addresses.length){const have=new Set(m.addresses.map(a=>a.address));m.addresses=[...m.addresses,...inc.addresses.filter(a=>!have.has(a.address))]}

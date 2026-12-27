@@ -35,6 +35,8 @@ async function mergeCo(from,to){
   const t={...to,visits:[...to.visits],addresses:[...to.addresses],processes:[...to.processes],aka:[...(to.aka||[])]};
   for(const k of ['taxId','phone','fax','address','website','region','brands','status','category','notes'])if(!t[k]&&from[k])t[k]=from[k];
   if(from.notes&&to.notes&&from.notes!==to.notes)t.notes=to.notes+'\n'+from.notes;
+  // 折數：合併後那家已經有的就照它的，另一家目前的倍數記在備註
+  const rt=rateText(from);if(!(t.rates||[]).length)t.rates=[...(from.rates||[])];else if(rt)t.notes=[t.notes,`${from.company} 原本的折數：${rt}`].filter(Boolean).join('\n');
   // 兩家都有客戶代碼：留合併後那家的，另一個記在備註，不會不見
   if(!t.custNo)t.custNo=from.custNo||'';else if(from.custNo&&custKey(from.custNo)!==custKey(t.custNo))t.notes=[t.notes,`${from.company} 原本的客戶代碼：${from.custNo}`].filter(Boolean).join('\n');
   const have=new Set([t.address,...t.addresses.map(a=>a.address)]);
@@ -312,6 +314,7 @@ function renderCompany(co){
     <a class="ab" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(co.company)}"><span>${ic('globe')}</span>查公司</a>
     <button class="ab" id="dAsk"><span>${ic('spark')}</span>拜訪前查詢</button>
   </div>
+  ${ratesBlock(co)}
   <div class="gh"><span>聯絡人・${ppl.length} 位</span><span class="sp"></span><button class="btn sm" id="pScan">${ic('cam')}拍名片</button><button class="btn sm" id="pNew">${ic('plus')}新增聯絡人</button></div>
   <div class="dgrp glass" style="padding:4px 0">${ppl.map(pRow).join('')||`<div style="color:var(--sub);font-size:14px;padding:12px 16px">還沒有聯絡人</div>`}${former.map(gRow).join('')}</div>
   ${ppl.some(p=>!p.hasFront)?`<div class="ghint">還沒有名片照片的人：點名字 →「編輯」就能補拍，AI 會幫你讀資料。</div>`:''}

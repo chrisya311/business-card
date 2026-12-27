@@ -26,6 +26,7 @@ function inboxClean(x){const t=v=>half(typeof v==='string'||typeof v==='number'?
   const person={name:t(p.name)};for(const k of INBOX_PF)person[k]=t(p[k]);
   return{id:String(x.id),at:t(x.at),company:t(x.company),custNo:t(x.custNo),person,
     visit:{date:isDay(v.date)?v.date:'',type:t(v.type),content:t(v.content),next:t(v.next)},
+    rates:(Array.isArray(x.rates)?x.rates:[]).map(r=>({item:t(r&&r.item),v:rateParse(t(r&&r.v)),d:isDay(r&&r.d)?r.d:''})).filter(r=>r.v),
     follow:isDay(x.follow)?x.follow:'',followTime:/^\d{2}:\d{2}$/.test(x.followTime||'')?x.followTime:''}}
 function paintInboxBar(){const b=$('#inboxBar'),n=Inbox.items.length;b.hidden=!n;if(n)b.innerHTML=`${ic('mail')}<span>有 <b>${n}</b> 筆新紀錄，點這裡確認</span>${ic('chev')}`}
 
@@ -56,6 +57,7 @@ function paintInbox(){const box=$('#inboxBody');
       <label class="f"><span>下一步</span><input type="text" data-ik="next" value="${esc(x.visit.next)}"></label>
       <div class="ibg">${f('follow','下次跟進',x.follow,'type="date"')}${f('followTime','時間',x.followTime,'type="time"')}</div>
       ${extra.length?`<div class="ibn">名片資料：${extra.map(esc).join('、')}</div>`:''}
+      ${x.rates.length?`<div class="ibrate">折數：${x.rates.map(r=>`${esc(r.item||'基本倍數')} <b>${rateX(r.v)}</b>${r.d?`（${fmtD(r.d)} 起）`:''}`).join('、')}</div>`:''}
       <div class="ibn" data-ihint>${inboxHint(x)}</div>
       <div class="ibf"><button type="button" class="btn sm danger" data-ino>不要這筆</button><button type="button" class="btn pri" data-iok>${ic('check')}存進去</button></div></div>`}).join('')}
 const inboxOf=el=>{const b=el.closest('[data-ib]');return b?Inbox.items.find(x=>x.id===b.dataset.ib):null};
@@ -66,6 +68,7 @@ $('#inboxBody').addEventListener('input',e=>{const k=e.target.dataset.ik,x=inbox
 /* 存一筆：紀錄的編號跟著收件匣編號走，兩台裝置同時收也不會變成兩筆 */
 async function inboxSave(x){
   const m=inboxMatch(x);if(m.many||(!x.company&&!x.person.name)){toast('請先填公司或聯絡人');return null}
+  if(x.rates.length&&(m.ins||(!m.co&&!x.company))){toast('折數要記在公司上，請填公司名稱',4000);return null}
   let {p,co}=m;
   if(!co&&m.like&&await confirmBox(`「${x.company}」跟已經有的「${m.like.company}」很像。\n\n是同一家公司嗎？`,{ok:'加入這家公司',cancel:'建立新公司'}))co=m.like;
   const isNewP=!p&&!!x.person.name,now=new Date().toISOString();
@@ -83,6 +86,8 @@ async function inboxSave(x){
   if(isDay(x.follow)){nc.nextFollow=x.follow;nc.followTime=x.followTime||''}
   if(co){for(const k of ['phone','fax','address','website','taxId'])if(x.person[k]&&!nc[k])nc[k]=x.person[k];
     if(x.custNo&&!nc.custNo&&!findCust(x.custNo,nc.id))nc.custNo=x.custNo}
+  if(co&&x.rates.length){const have=new Set((nc.rates||[]).map(r=>r.id));
+    nc.rates=[...(nc.rates||[]),...x.rates.map((r,i)=>({id:`in_${x.id}_${i}`,item:r.item,v:r.v,d:r.d||today()})).filter(r=>!have.has(r.id))]}
   await save(co?normalize(nc):nc);
   if(co&&p&&p._new){delete p._new;await save(p)}
   return nc.id}
