@@ -164,8 +164,9 @@ async function copyText(text,label,btn){
 function setNotice(html,err){const n=$('#notice');if(!html){n.hidden=true;return}n.hidden=false;n.className='notice'+(err?' err':'');n.innerHTML=html}
 function setSync(t,st){const b=$('#syncBadge');b.querySelector('.stx').textContent=noEmoji(t);b.querySelector('.dot').className='dot '+(st||'')}
 
-const APP_VERSION='2026.12.27-1';
+const APP_VERSION='2026.12.27-2';
 const CHANGELOG=[
+  {v:'2026.12.27-2',items:['公司頁可以記「折數」：一眼看到目前的基本倍數，特定產品也能另外記特別倍數；每次改都會留下日期和舊的倍數。「複製全部」不會包含折數']},
   {v:'2026.12.27-1',items:['公司可以填「客戶代碼」（公司系統產生的編號）：在「編輯公司」裡輸入，會顯示在公司名稱下面，可以一鍵複製；首頁搜尋代碼也找得到公司，匯出 Excel 也有這一欄']},
   {v:'2026.12.26-2',items:['收件匣設定：連線結果改成明顯的色塊，按「儲存設定」也會一起測試']},
   {v:'2026.12.26-1',items:['新增選用的私人收件匣，預設關閉；沒有設定的人，畫面和用法都不變']},
@@ -264,7 +265,7 @@ const addrText=c=>c.addresses.map(a=>(a.label?a.label+'：':'')+a.address).join(
 const mapLink=a=>`<a class="btn sm" style="margin-left:6px;vertical-align:middle" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}">${ic('map')}地圖</a>`;
 function normalize(c){
   const o={id:c.id||uid(),name:'',nameEn:'',company:'',custNo:'',taxId:'',title:'',dept:'',mobile:'',phone:'',fax:'',email:'',address:'',region:'',website:'',
-    kind:'',companyId:'',role:'',aka:[],logo:'',logoTone:'',logoOff:false,logoTry:'',category:'',status:'',statusLog:[],addresses:[],processes:[],photoHash:{},deletedVisits:[],deletedPhotos:[],brands:'',metAt:'',notes:'',nextFollow:'',followTime:'',birthday:'',cars:[],cropV:0,ins:false,thumb:'',hasFront:false,hasBack:false,visits:[],created:'',updated:''};
+    kind:'',companyId:'',role:'',aka:[],logo:'',logoTone:'',logoOff:false,logoTry:'',category:'',status:'',statusLog:[],rates:[],addresses:[],processes:[],photoHash:{},deletedVisits:[],deletedPhotos:[],brands:'',metAt:'',notes:'',nextFollow:'',followTime:'',birthday:'',cars:[],cropV:0,ins:false,thumb:'',hasFront:false,hasBack:false,visits:[],created:'',updated:''};
   for(const k in o){if(c[k]!=null)o[k]=c[k]}
   if(typeof o.processes==='string')o.processes=o.processes.split(/[;；、,，]/).map(s=>s.trim()).filter(Boolean);
   if(!Array.isArray(o.processes))o.processes=[];
@@ -275,6 +276,8 @@ function normalize(c){
   o.visits=(Array.isArray(o.visits)?o.visits:[]).map(v=>({id:v.id||uid(),date:v.date||'',type:v.type||'拜訪',content:v.content||'',next:v.next||'',updated:v.updated||'',trial:cleanTrial(v.trial),who:Array.isArray(v.who)?v.who.filter(Boolean):[],whoN:Array.isArray(v.whoN)?v.whoN:[],other:v.other||'',ins:!!v.ins,photos:(Array.isArray(v.photos)?v.photos:[]).filter(x=>x&&x.id).map(x=>{const p={id:x.id,h:x.h||''};if(x.o)p.o=x.o;if(x.d)p.d=x.d;return p})}));
   if(!Array.isArray(o.deletedPhotos))o.deletedPhotos=[];
   if(!Array.isArray(o.statusLog))o.statusLog=[];
+  // 折數：倍數 0 代表取消特別倍數；壞掉的資料不要留
+  o.rates=(Array.isArray(o.rates)?o.rates:[]).filter(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.d||'')&&Number.isFinite(+r.v)&&+r.v>=0).map(r=>({id:r.id||uid(),item:String(r.item||'').trim(),v:+r.v,d:r.d}));
   if(!o.created)o.created=new Date().toISOString();
   if(!o.updated)o.updated=o.created;
   if(!o.region)o.region=findRegion(o.address)||'';
